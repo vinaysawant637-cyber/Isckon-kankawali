@@ -1,0 +1,6 @@
+{
+  "name": "ISKCON Kankavli",
+  "description": "Spiritual sanctuary and community center for ISKCON Kankavli in Bandhkarwadi, Sindhudurg, Maharashtra — daily darshan timings, Bhagavad Gita satsang, kirtan, festivals, and visitor guide.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
