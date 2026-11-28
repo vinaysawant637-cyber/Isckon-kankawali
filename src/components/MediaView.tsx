@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Camera,
   Expand,
@@ -9,34 +9,46 @@ import {
 } from 'lucide-react';
 import {
   MEDIA_ITEMS,
-  TEMPLE_INFO,
+  t,
+  type Language,
+  type LocalizedText,
   type MediaCollectionItem,
 } from '../data/templeData';
+import { useModalFocusTrap } from '../hooks/useModalFocusTrap';
 import { ResilientImage } from './ResilientImage';
 import { SacredOrnament } from './SacredDivider';
 
 interface MediaViewProps {
+  lang: Language;
   initialItemId?: string | null;
-  onClearInitialItem?: () => void;
+  onSelectItem?: (itemId: string | null) => void;
 }
 
 type CategoryFilter = 'all' | MediaCollectionItem['category'];
 type FormatFilter = 'all' | 'photograph' | 'artwork' | 'kirtan-note';
 
-const CATEGORY_TABS: { id: CategoryFilter; label: string }[] = [
-  { id: 'all', label: 'All' },
-  { id: 'temple-gallery', label: 'Temple Gallery' },
-  { id: 'heritage', label: 'Srila Prabhupada & Lineage' },
-  { id: 'kirtan', label: 'Kirtan & Bhajans' },
-  { id: 'festivals', label: 'Festivals' },
-  { id: 'sunday-feast', label: 'Sunday Feast' },
-  { id: 'seva', label: 'Community Seva' },
-  { id: 'wisdom', label: 'Spiritual Knowledge' },
+const CATEGORY_TABS: { id: CategoryFilter; label: LocalizedText }[] = [
+  { id: 'all', label: { en: 'All', mr: 'सर्व' } },
+  { id: 'temple-gallery', label: { en: 'Temple Gallery', mr: 'मंदिर दर्शन' } },
+  { id: 'heritage', label: { en: 'Srila Prabhupada & Lineage', mr: 'श्रील प्रभुपाद व परंपरा' } },
+  { id: 'kirtan', label: { en: 'Kirtan & Bhajans', mr: 'कीर्तन व भजन' } },
+  { id: 'festivals', label: { en: 'Festivals', mr: 'उत्सव' } },
+  { id: 'sunday-feast', label: { en: 'Sunday Feast', mr: 'रविवार महाप्रसाद' } },
+  { id: 'seva', label: { en: 'Community Seva', mr: 'मंदिर सेवा' } },
+  { id: 'wisdom', label: { en: 'Spiritual Knowledge', mr: 'गीता ज्ञान' } },
+];
+
+const FORMAT_TABS: { id: FormatFilter; label: LocalizedText }[] = [
+  { id: 'all', label: { en: 'All Formats', mr: 'सर्व प्रकार' } },
+  { id: 'photograph', label: { en: 'Archival Photo', mr: 'वास्तविक छायाचित्र' } },
+  { id: 'artwork', label: { en: 'Artwork', mr: 'भक्ती चित्र' } },
+  { id: 'kirtan-note', label: { en: 'Kirtan Note', mr: 'कीर्तन नोंद' } },
 ];
 
 export function MediaView({
+  lang,
   initialItemId,
-  onClearInitialItem,
+  onSelectItem,
 }: MediaViewProps) {
   const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>('all');
   const [formatFilter, setFormatFilter] = useState<FormatFilter>('all');
@@ -47,26 +59,29 @@ export function MediaView({
         : null,
   );
 
-  useEffect(() => {
-    if (!initialItemId) return;
-    const matched =
-      MEDIA_ITEMS.find((item) => item.id === initialItemId) || null;
-    if (matched) {
-      setLightboxItem(matched);
-    }
-  }, [initialItemId]);
+  const lightboxRef = useRef<HTMLDivElement>(null);
+
+  const closeLightbox = () => {
+    setLightboxItem(null);
+    onSelectItem?.(null);
+  };
+
+  useModalFocusTrap(Boolean(lightboxItem), closeLightbox, lightboxRef);
 
   useEffect(() => {
-    if (!lightboxItem) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setLightboxItem(null);
-        onClearInitialItem?.();
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [lightboxItem, onClearInitialItem]);
+    if (!initialItemId) {
+      setLightboxItem(null);
+      return;
+    }
+    const matched =
+      MEDIA_ITEMS.find((item) => item.id === initialItemId) || null;
+    setLightboxItem(matched);
+  }, [initialItemId]);
+
+  const openLightbox = (item: MediaCollectionItem) => {
+    setLightboxItem(item);
+    onSelectItem?.(item.id);
+  };
 
   const filteredItems = useMemo(() => {
     return MEDIA_ITEMS.filter((item) => {
@@ -81,40 +96,42 @@ export function MediaView({
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-12">
       {/* Header */}
       <header className="max-w-3xl space-y-4">
-        <p className="text-xs uppercase tracking-[0.2em] font-semibold text-[var(--accent-saffron)]">
-          Media &amp; Devotional Gallery
+        <p className="text-xs uppercase tracking-[0.2em] font-semibold text-[var(--accent-saffron-text)]">
+          {lang === 'mr' ? 'गॅलरी व भक्तिमय संग्रह' : 'Media & Devotional Gallery'}
         </p>
         <h1 className="font-serif text-4xl sm:text-5xl font-semibold text-[var(--text-primary)] leading-tight">
-          Atmosphere, Heritage, Kirtan &amp; Sacred Hospitality
+          {lang === 'mr'
+            ? 'दर्शन, परंपरा, कीर्तन आणि मंदिर जीवन'
+            : 'Atmosphere, Heritage, Kirtan & Sacred Hospitality'}
         </h1>
         <p className="text-base sm:text-lg text-[var(--text-secondary)] leading-relaxed">
-          Explore curated devotional visuals introducing ISKCON’s Founder-Acharya,
-          morning sanctuary stillness, Hare Krishna kirtan, Bhagavad Gita study,
-          festivals, and vegetarian prasadam.
+          {lang === 'mr'
+            ? 'इस्कॉन कणकवलीचा गाभारा, श्रील प्रभुपादांचे ऐतिहासिक छायाचित्र, श्रीमद्भगवद्गीता, कीर्तन आणि सात्त्विक प्रसादाचे दर्शन घ्या.'
+            : 'Explore curated devotional visuals introducing ISKCON’s Founder-Acharya, morning sanctuary stillness, Hare Krishna kirtan, Bhagavad Gita study, festivals, and vegetarian prasadam.'}
         </p>
       </header>
 
       {/* Truthful Visual Disclosure Banner */}
-      <div className="rounded-2xl border border-[var(--accent-gold)]/45 bg-[var(--bg-elevated)]/70 p-5 flex items-start gap-3.5">
+      <div className="rounded-2xl border border-[var(--accent-gold)]/50 bg-[var(--bg-elevated)]/70 p-5 flex items-start gap-3.5">
         <Info
-          className="w-5 h-5 text-[var(--accent-saffron)] shrink-0 mt-0.5"
+          className="w-5 h-5 text-[var(--accent-saffron-text)] shrink-0 mt-0.5"
           aria-hidden="true"
         />
-        <p className="text-sm text-[var(--text-primary)] leading-relaxed">
-          Authentic darshan photography of the ISKCON Kankavli altar, archival
-          portraits of Srila Prabhupada, and Bhagavad Gita As It Is are
-          featured alongside clearly labeled illustrative devotional scenes.
+        <p className="text-sm sm:text-base text-[var(--text-primary)] leading-relaxed">
+          {lang === 'mr'
+            ? 'इस्कॉन कणकवली गाभाऱ्याची प्रत्यक्ष दर्शन छायाचित्रे, श्रील प्रभुपादांचे ऐतिहासिक छायाचित्र आणि भगवद्गीतेचे खरे फोटो येथे प्रातिनिधिक भक्तिमय चित्रांसह दिले आहेत.'
+            : 'Authentic darshan photography of the ISKCON Kankavli altar, archival portraits of Srila Prabhupada, and Bhagavad Gita As It Is are featured alongside clearly labeled illustrative devotional scenes.'}
         </p>
       </div>
 
       <SacredOrnament />
 
-      {/* Filters */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      {/* Filters (both wrap cleanly on 360px!) */}
+      <div className="flex flex-col gap-4">
         <div
           className="flex flex-wrap gap-2"
           role="group"
-          aria-label="Category filter"
+          aria-label={lang === 'mr' ? 'विभाग निवडा' : 'Category filter'}
         >
           {CATEGORY_TABS.map((tab) => {
             const active = categoryFilter === tab.id;
@@ -122,45 +139,40 @@ export function MediaView({
               <button
                 key={tab.id}
                 type="button"
+                aria-pressed={active}
                 onClick={() => setCategoryFilter(tab.id)}
-                className={`px-4 py-2 rounded-full text-xs sm:text-sm font-medium border transition-colors cursor-pointer ${
+                className={`min-h-[44px] px-4 py-2 rounded-full text-xs sm:text-sm font-semibold border transition-colors cursor-pointer ${
                   active
-                    ? 'bg-[var(--accent-saffron)] text-white border-[var(--accent-saffron)]'
+                    ? 'bg-[var(--accent-saffron-btn)] text-white border-[var(--accent-saffron-btn)]'
                     : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:text-[var(--text-primary)]'
                 }`}
               >
-                {tab.label}
+                {t(tab.label, lang)}
               </button>
             );
           })}
         </div>
 
         <div
-          className="flex items-center gap-2 shrink-0"
+          className="flex flex-wrap items-center gap-2"
           role="group"
-          aria-label="Format filter"
+          aria-label={lang === 'mr' ? 'प्रकार निवडा' : 'Format filter'}
         >
-          {(
-            [
-              { id: 'all', label: 'All Formats' },
-              { id: 'photograph', label: 'Archival Photo' },
-              { id: 'artwork', label: 'Artwork' },
-              { id: 'kirtan-note', label: 'Kirtan Note' },
-            ] as const
-          ).map((fmt) => {
+          {FORMAT_TABS.map((fmt) => {
             const active = formatFilter === fmt.id;
             return (
               <button
                 key={fmt.id}
                 type="button"
+                aria-pressed={active}
                 onClick={() => setFormatFilter(fmt.id)}
-                className={`px-3.5 py-2 rounded-full text-xs font-medium border transition-colors cursor-pointer ${
+                className={`min-h-[44px] px-4 py-2 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
                   active
                     ? 'bg-[var(--accent-blue)] text-white border-[var(--accent-blue)]'
                     : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:text-[var(--text-primary)]'
                 }`}
               >
-                {fmt.label}
+                {t(fmt.label, lang)}
               </button>
             );
           })}
@@ -171,7 +183,9 @@ export function MediaView({
       {filteredItems.length === 0 ? (
         <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-12 text-center space-y-3">
           <p className="font-serif text-2xl text-[var(--text-primary)]">
-            No gallery items match the selected filter.
+            {lang === 'mr'
+              ? 'निवडलेल्या निकषांनुसार छायाचित्रे आढळली नाहीत.'
+              : 'No gallery items match the selected filter.'}
           </p>
           <button
             type="button"
@@ -179,9 +193,9 @@ export function MediaView({
               setCategoryFilter('all');
               setFormatFilter('all');
             }}
-            className="text-sm font-medium text-[var(--accent-saffron)] cursor-pointer"
+            className="min-h-[44px] px-5 rounded-full border border-[var(--border-subtle)] text-sm font-semibold text-[var(--accent-saffron-text)] cursor-pointer"
           >
-            Reset filters
+            {lang === 'mr' ? 'सर्व फिल्टर काढा' : 'Reset filters'}
           </button>
         </div>
       ) : (
@@ -194,54 +208,71 @@ export function MediaView({
               <div>
                 <button
                   type="button"
-                  onClick={() => setLightboxItem(item)}
-                  aria-label={`Open preview: ${item.title}`}
-                  className="relative block w-full h-64 overflow-hidden cursor-pointer"
+                  onClick={() => openLightbox(item)}
+                  aria-label={`${lang === 'mr' ? 'मोठे पहा: ' : 'Open preview: '}${t(
+                    item.title,
+                    lang,
+                  )}`}
+                  className="relative block w-full aspect-[4/3] overflow-hidden cursor-pointer bg-[var(--bg-elevated)]"
                 >
                   <ResilientImage
                     src={item.image}
-                    alt={item.imageAlt}
+                    width={item.width}
+                    height={item.height}
+                    alt={t(item.imageAlt, lang)}
                     className={`w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03] ${
                       item.isAuthenticPhoto ? 'object-top' : 'object-center'
                     }`}
                   />
-                  <span className="absolute bottom-3 right-3 w-9 h-9 rounded-full bg-[#0D121B]/75 text-[#F7F2E8] flex items-center justify-center">
+                  <span
+                    aria-hidden="true"
+                    className="absolute bottom-3 right-3 w-11 h-11 rounded-full bg-[#0D121B]/80 text-[#F7F2E8] flex items-center justify-center"
+                  >
                     <Expand className="w-4 h-4" />
                   </span>
                 </button>
 
                 <div className="p-6 space-y-2.5">
-                  <div className="flex items-center justify-between gap-2 text-xs font-semibold">
-                    <span className="uppercase tracking-wider text-[var(--accent-gold)]">
-                      {item.categoryLabel}
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold">
+                    <span className="uppercase tracking-wider text-[var(--accent-gold-text)]">
+                      {t(item.categoryLabel, lang)}
                     </span>
                     <span className="inline-flex items-center gap-1 text-[var(--text-secondary)]">
                       {item.format === 'photograph' ? (
-                        <Camera className="w-3.5 h-3.5 text-[var(--accent-blue)]" aria-hidden="true" />
+                        <Camera
+                          className="w-3.5 h-3.5 text-[var(--accent-blue-text)]"
+                          aria-hidden="true"
+                        />
                       ) : item.format === 'kirtan-note' ? (
                         <Film className="w-3.5 h-3.5" aria-hidden="true" />
                       ) : (
                         <ImageIcon className="w-3.5 h-3.5" aria-hidden="true" />
                       )}
                       {item.format === 'photograph'
-                        ? 'Authentic Photo'
+                        ? lang === 'mr'
+                          ? 'वास्तविक छायाचित्र'
+                          : 'Authentic Photo'
                         : item.format === 'kirtan-note'
-                        ? 'Kirtan Note'
+                        ? lang === 'mr'
+                          ? 'कीर्तन नोंद'
+                          : 'Kirtan Note'
+                        : lang === 'mr'
+                        ? 'भक्ती चित्र'
                         : 'Illustrative Artwork'}
                     </span>
                   </div>
                   <h2 className="font-serif text-2xl font-semibold text-[var(--text-primary)]">
-                    {item.title}
+                    {t(item.title, lang)}
                   </h2>
-                  <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
-                    {item.caption}
+                  <p className="text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed">
+                    {t(item.caption, lang)}
                   </p>
                 </div>
               </div>
 
-              <div className="px-6 pb-5 pt-2 border-t border-[var(--border-subtle)]">
+              <div className="px-6 pb-5 pt-3 border-t border-[var(--border-subtle)]">
                 <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
-                  {item.note}
+                  {t(item.note, lang)}
                 </p>
               </div>
             </article>
@@ -249,54 +280,55 @@ export function MediaView({
         </div>
       )}
 
-      {/* Lightbox Modal */}
+      {/* Accessible Lightbox Modal */}
       {lightboxItem && (
         <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={lightboxItem.title}
-          className="fixed inset-0 z-50 bg-[#0D121B]/85 backdrop-blur-sm p-4 sm:p-8 flex items-center justify-center"
-          onClick={() => {
-            setLightboxItem(null);
-            onClearInitialItem?.();
-          }}
+          className="fixed inset-0 z-50 bg-[#0D121B]/85 backdrop-blur-sm p-3 sm:p-8 flex items-center justify-center overflow-y-auto"
+          onClick={closeLightbox}
         >
           <div
-            className="max-w-3xl w-full rounded-2xl overflow-hidden border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-xl"
+            ref={lightboxRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="lightbox-title"
+            tabIndex={-1}
+            className="max-w-3xl w-full rounded-2xl overflow-hidden border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-xl outline-none my-4"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="relative">
+            <div className="relative bg-[var(--bg-elevated)]">
               <ResilientImage
                 src={lightboxItem.image}
-                alt={lightboxItem.imageAlt}
-                className={`w-full max-h-[65vh] object-cover ${
+                width={lightboxItem.width}
+                height={lightboxItem.height}
+                alt={t(lightboxItem.imageAlt, lang)}
+                className={`w-full max-h-[62vh] object-contain ${
                   lightboxItem.isAuthenticPhoto ? 'object-top' : 'object-center'
                 }`}
               />
               <button
                 type="button"
-                onClick={() => {
-                  setLightboxItem(null);
-                  onClearInitialItem?.();
-                }}
-                aria-label="Close preview"
-                className="absolute top-3 right-3 w-10 h-10 rounded-full bg-[#0D121B]/80 text-[#F7F2E8] hover:bg-[#0D121B] flex items-center justify-center cursor-pointer"
+                onClick={closeLightbox}
+                aria-label={lang === 'mr' ? 'छायाचित्र बंद करा' : 'Close preview'}
+                className="absolute top-3 right-3 w-11 h-11 rounded-full bg-[#0D121B]/85 text-[#F7F2E8] hover:bg-[#0D121B] flex items-center justify-center cursor-pointer"
               >
-                <X className="w-5 h-5" />
+                <X className="w-5 h-5" aria-hidden="true" />
               </button>
             </div>
             <div className="p-6 space-y-2">
-              <p className="text-xs uppercase tracking-wider font-semibold text-[var(--accent-gold)]">
-                {lightboxItem.categoryLabel}
+              <p className="text-xs uppercase tracking-wider font-semibold text-[var(--accent-gold-text)]">
+                {t(lightboxItem.categoryLabel, lang)}
               </p>
-              <h3 className="font-serif text-2xl sm:text-3xl font-semibold text-[var(--text-primary)]">
-                {lightboxItem.title}
+              <h3
+                id="lightbox-title"
+                className="font-serif text-2xl sm:text-3xl font-semibold text-[var(--text-primary)]"
+              >
+                {t(lightboxItem.title, lang)}
               </h3>
-              <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
-                {lightboxItem.caption}
+              <p className="text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed">
+                {t(lightboxItem.caption, lang)}
               </p>
               <p className="text-xs text-[var(--text-secondary)] border-t border-[var(--border-subtle)] pt-3">
-                {lightboxItem.note}
+                {t(lightboxItem.note, lang)}
               </p>
             </div>
           </div>

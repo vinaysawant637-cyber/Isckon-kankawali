@@ -5,17 +5,27 @@
   --bg-canvas: #FCF9F2;
   --bg-surface: #FFFFFF;
   --bg-elevated: #F3ECE0;
-  --border-subtle: #E5DAC7;
+  --border-subtle: #E2D5BF;
   --text-primary: #1F1A16;
-  --text-secondary: #5F5347;
+  --text-secondary: #584C40;
 
-  /* Spiritual Identity Palette */
+  /* Spiritual Identity Palette — WCAG 2.2 AA calibrated */
   --accent-blue: #1B365D;
   --accent-blue-hover: #142947;
+  --accent-blue-text: #1B365D;
+
+  /* Saffron: decorative accent + AA-compliant button & small-text variants */
   --accent-saffron: #D96B27;
-  --accent-saffron-hover: #BF5717;
+  --accent-saffron-btn: #B44908;
+  --accent-saffron-btn-hover: #963B06;
+  --accent-saffron-text: #9C3E06;
+
+  /* Gold: hairlines/ornaments + AA-compliant small-text variant */
   --accent-gold: #B88928;
+  --accent-gold-text: #74530E;
+
   --accent-maroon: #6E1E2A;
+  --accent-maroon-text: #6E1E2A;
 
   --status-success: #15803D;
   --status-warning: #B45309;
@@ -26,16 +36,24 @@
   --bg-canvas: #0D121B;
   --bg-surface: #141B29;
   --bg-elevated: #1C2536;
-  --border-subtle: #2A3548;
+  --border-subtle: #2B374D;
   --text-primary: #F7F2E8;
-  --text-secondary: #B8B0A4;
+  --text-secondary: #BFB7AA;
 
-  --accent-blue: #60A5FA;
-  --accent-blue-hover: #93C5FD;
+  --accent-blue: #2B5CA8;
+  --accent-blue-hover: #224A8A;
+  --accent-blue-text: #8CC0FF;
+
   --accent-saffron: #EB8242;
-  --accent-saffron-hover: #F2995E;
+  --accent-saffron-btn: #C45312;
+  --accent-saffron-btn-hover: #A8440C;
+  --accent-saffron-text: #F6A46D;
+
   --accent-gold: #D4AF37;
+  --accent-gold-text: #E8CA6E;
+
   --accent-maroon: #C25967;
+  --accent-maroon-text: #EE96A2;
 
   --status-success: #22C55E;
   --status-warning: #F59E0B;
@@ -45,7 +63,6 @@
 @theme {
   --font-serif: "Cormorant Garamond", Georgia, serif;
   --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
   --font-devanagari: "Tiro Devanagari Marathi", "Cormorant Garamond", serif;
 }
 
@@ -61,14 +78,24 @@
     font-family: var(--font-serif);
     text-wrap: balance;
   }
+
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 2px solid var(--accent-saffron-text);
+    outline-offset: 2px;
+  }
 }
 
 .font-devanagari {
   font-family: var(--font-devanagari);
+  line-height: 1.85;
 }
 
 .tabular-nums {
-  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
 
@@ -83,7 +110,8 @@
 
 @media print {
   header,
-  footer {
+  footer,
+  .mobile-action-bar {
     display: none !important;
   }
   body {

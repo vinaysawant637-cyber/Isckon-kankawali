@@ -13,35 +13,39 @@ import {
   Train,
   VolumeX,
 } from 'lucide-react';
-import { TEMPLE_INFO, VISIT_FAQS } from '../data/templeData';
+import {
+  t,
+  TEMPLE_INFO,
+  VISIT_FAQS,
+  type Language,
+} from '../data/templeData';
 import { SacredOrnament } from './SacredDivider';
 
 interface VisitUsViewProps {
+  lang: Language;
   onOpenContactModal: () => void;
 }
 
-export function VisitUsView({ onOpenContactModal }: VisitUsViewProps) {
+export function VisitUsView({ lang, onOpenContactModal }: VisitUsViewProps) {
   const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
   const [showMap, setShowMap] = useState(false);
-  const mapsUrl =
-    'https://www.google.com/maps/search/?api=1&query=ISKCON+Kankavli+Bandhkarwadi+Sindhudurg+416602';
-  const osmEmbedUrl =
-    'https://www.openstreetmap.org/export/embed.html?bbox=73.685%2C16.248%2C73.725%2C16.282&layer=mapnik&marker=16.265%2C73.705';
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-16">
       {/* Header */}
       <header className="max-w-3xl space-y-4">
-        <p className="text-xs uppercase tracking-[0.2em] font-semibold text-[var(--accent-saffron)]">
-          Visit ISKCON Kankavli
+        <p className="text-xs uppercase tracking-[0.2em] font-semibold text-[var(--accent-saffron-text)]">
+          {lang === 'mr' ? 'मंदिर भेट आणि मार्गदर्शन' : 'Visit ISKCON Kankavli'}
         </p>
         <h1 className="font-serif text-4xl sm:text-5xl font-semibold text-[var(--text-primary)] leading-tight">
-          Your First Visit, Made Easy.
+          {lang === 'mr'
+            ? 'तुमची पहिली मंदिर भेट—अत्यंत सोपी व सहज.'
+            : 'Your First Visit, Made Easy.'}
         </h1>
         <p className="text-base sm:text-lg text-[var(--text-secondary)] leading-relaxed">
-          You do not need prior knowledge, special attire, or an appointment to
-          walk in. Here is everything helpful to know before arriving at
-          Bandhkarwadi, Kankavli.
+          {lang === 'mr'
+            ? 'येण्यासाठी कोणत्याही पूर्वपरवानगीची किंवा विशेष वेशभूषेची गरज नाही. बांधकरवाडी, कणकवली येथे येण्यापूर्वी उपयोगी माहिती खालीलप्रमाणे आहे.'
+            : 'You do not need prior knowledge, special attire, or an appointment to walk in. Here is everything helpful to know before arriving at Bandhkarwadi, Kankavli.'}
         </p>
       </header>
 
@@ -50,85 +54,107 @@ export function VisitUsView({ onOpenContactModal }: VisitUsViewProps) {
       {/* Location + Darshan Hours */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         <div className="lg:col-span-6 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-7 sm:p-8 space-y-6">
-          <div className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.18em] font-semibold text-[var(--accent-blue)]">
+          <div className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.18em] font-semibold text-[var(--accent-blue-text)]">
             <MapPin className="w-4 h-4" aria-hidden="true" />
-            <span>Temple Address &amp; Contact</span>
+            <span>
+              {lang === 'mr'
+                ? 'मंदिर पत्ता आणि संपर्क'
+                : 'Temple Address & Contact'}
+            </span>
           </div>
 
           <div className="space-y-1.5">
             <h2 className="font-serif text-2xl sm:text-3xl font-semibold text-[var(--text-primary)]">
-              {TEMPLE_INFO.name}
+              {t(TEMPLE_INFO.name, lang)}
             </h2>
-            <p className="text-base text-[var(--text-primary)] font-medium">
-              {TEMPLE_INFO.addressLine1}
+            <p className="text-base text-[var(--text-primary)] font-semibold">
+              {t(TEMPLE_INFO.addressLine1, lang)}
             </p>
             <p className="text-base text-[var(--text-secondary)]">
-              {TEMPLE_INFO.addressLine2}, {TEMPLE_INFO.statePin}
+              {t(TEMPLE_INFO.addressLine2, lang)}, {t(TEMPLE_INFO.statePin, lang)}
             </p>
-            <div className="pt-2 flex items-center gap-2 text-sm">
-              <Phone className="w-4 h-4 text-[var(--accent-saffron)]" aria-hidden="true" />
+            <div className="pt-1 flex items-center gap-2 text-base">
+              <Phone
+                className="w-4 h-4 text-[var(--accent-saffron-text)]"
+                aria-hidden="true"
+              />
               <a
                 href={TEMPLE_INFO.phoneHref}
-                className="font-semibold text-[var(--text-primary)] hover:text-[var(--accent-saffron)] transition-colors tabular-nums"
+                className="min-h-[44px] inline-flex items-center font-semibold text-[var(--text-primary)] hover:text-[var(--accent-saffron-text)] transition-colors tabular-nums"
               >
-                Phone: {TEMPLE_INFO.phoneDisplay}
+                {lang === 'mr' ? 'फोन: ' : 'Phone: '}
+                {TEMPLE_INFO.phoneDisplay}
               </a>
             </div>
           </div>
 
           <div className="rounded-xl bg-[var(--bg-elevated)]/70 border border-[var(--border-subtle)] p-4 text-sm text-[var(--text-secondary)] leading-relaxed">
-            Landmark note: Situated in Bandhkarwadi near School No. 2 in
-            Kankavli town. Local auto-rickshaws from Kankavli Railway Station
-            and ST Bus Stand know Bandhkarwadi; call{' '}
+            {lang === 'mr'
+              ? 'महत्त्वाची खूण: कणकवली शहरातील बांधकरवाडी भागात शाळा क्र. २ जवळ. कणकवली रेल्वे स्टेशन व एसटी स्टँडवरून रिक्षाने सहज पोहोचता येते; अधिक माहितीसाठी '
+              : 'Landmark note: Situated in Bandhkarwadi near School No. 2 in Kankavli town. Local auto-rickshaws from Kankavli Railway Station and ST Bus Stand know Bandhkarwadi; call '}
             <a
               href={TEMPLE_INFO.phoneHref}
-              className="font-medium text-[var(--accent-blue)] hover:underline tabular-nums"
+              className="font-semibold text-[var(--accent-blue-text)] hover:underline tabular-nums inline-flex items-center min-h-[44px] px-1"
             >
               {TEMPLE_INFO.phoneShort}
-            </a>{' '}
-            if you need arrival guidance.
+            </a>
+            {lang === 'mr'
+              ? ' वर संपर्क साधा.'
+              : ' if you need arrival guidance.'}
           </div>
 
           <div className="flex flex-wrap gap-3">
             <a
-              href={mapsUrl}
+              href={TEMPLE_INFO.mapsUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 h-11 px-6 rounded-full bg-[var(--accent-blue)] hover:bg-[var(--accent-blue-hover)] text-white text-sm font-medium transition-colors"
+              className="inline-flex items-center gap-2 min-h-[44px] px-5 rounded-full bg-[var(--accent-blue)] hover:bg-[var(--accent-blue-hover)] text-white text-sm font-semibold transition-colors"
             >
-              Open in Google Maps
-              <ArrowRight className="w-4 h-4" />
+              {lang === 'mr' ? 'गुगल मॅप्सवर पहा' : 'Open in Google Maps'}
+              <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </a>
             <button
               type="button"
               onClick={() => setShowMap((prev) => !prev)}
-              className="inline-flex items-center gap-2 h-11 px-5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-canvas)] hover:border-[var(--accent-gold)] text-sm font-medium text-[var(--text-primary)] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 min-h-[44px] px-5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-canvas)] hover:border-[var(--accent-gold)] text-sm font-semibold text-[var(--text-primary)] transition-colors cursor-pointer"
             >
-              {showMap ? 'Hide Town Map' : 'Show Kankavli Map'}
+              {showMap
+                ? lang === 'mr'
+                  ? 'नकाशा लपवा'
+                  : 'Hide Town Map'
+                : lang === 'mr'
+                ? 'कणकवली नकाशा पहा'
+                : 'Show Kankavli Map'}
             </button>
             <button
               type="button"
               onClick={onOpenContactModal}
-              className="inline-flex items-center gap-2 h-11 px-6 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--accent-saffron)] text-sm font-medium text-[var(--text-primary)] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 min-h-[44px] px-5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--accent-saffron)] text-sm font-semibold text-[var(--text-primary)] transition-colors cursor-pointer"
             >
-              Open Visit Planner
+              {lang === 'mr' ? 'भेट नियोजक उघडा' : 'Open Visit Planner'}
             </button>
           </div>
 
           {showMap && (
-            <div className="space-y-2 pt-2">
-              <div className="rounded-xl overflow-hidden border border-[var(--border-subtle)] h-60 bg-[var(--bg-elevated)]">
+            <div className="rounded-2xl overflow-hidden border border-[#D4AF37]/40 bg-[var(--bg-elevated)]/40 mt-2">
+              <div className="flex items-center justify-between gap-2 px-4 py-2.5 border-b border-[var(--border-subtle)] text-xs">
+                <span className="font-medium text-[var(--text-primary)]">
+                  Bandhkarwadi · Near School No. 2
+                </span>
+                <span className="text-[var(--text-secondary)]">OpenStreetMap</span>
+              </div>
+              <div className="h-64 bg-[var(--bg-elevated)]">
                 <iframe
-                  title="Kankavli town orientation map"
-                  src={osmEmbedUrl}
+                  title={
+                    lang === 'mr'
+                      ? 'कणकवली शहर नकाशा'
+                      : 'Kankavli town orientation map'
+                  }
+                  src={TEMPLE_INFO.osmEmbedUrl}
                   loading="lazy"
-                  className="w-full h-full border-0"
+                  className="w-full h-full border-0 dark:brightness-[0.86] dark:contrast-[1.06]"
                 />
               </div>
-              <p className="text-[11px] text-[var(--text-secondary)]">
-                General Kankavli town area orientation (OpenStreetMap). Follow
-                local Bandhkarwadi / School No. 2 landmarks on arrival.
-              </p>
             </div>
           )}
         </div>
@@ -136,44 +162,52 @@ export function VisitUsView({ onOpenContactModal }: VisitUsViewProps) {
         {/* Darshan Hours Card */}
         <div className="lg:col-span-6 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-7 sm:p-8 flex flex-col justify-between space-y-6">
           <div className="space-y-4">
-            <div className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.18em] font-semibold text-[var(--accent-saffron)]">
+            <div className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.18em] font-semibold text-[var(--accent-saffron-text)]">
               <Clock className="w-4 h-4" aria-hidden="true" />
-              <span>Daily Darshan Timings</span>
+              <span>
+                {lang === 'mr' ? 'दैनिक दर्शन वेळा' : 'Daily Darshan Timings'}
+              </span>
             </div>
 
             <h2 className="font-serif text-2xl sm:text-3xl font-semibold text-[var(--text-primary)]">
-              Morning &amp; Evening Sanctuary Hours
+              {lang === 'mr'
+                ? 'सकाळ व सायंकाळ मंदिर वेळा'
+                : 'Morning & Evening Sanctuary Hours'}
             </h2>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
               <div className="rounded-xl bg-[var(--bg-elevated)]/70 border border-[var(--border-subtle)] p-5 space-y-1">
                 <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-                  Morning Session
+                  {lang === 'mr' ? 'सकाळचे सत्र' : 'Morning Session'}
                 </p>
                 <p className="tabular-nums text-xl font-semibold text-[var(--text-primary)]">
-                  {TEMPLE_INFO.morningHours}
+                  {t(TEMPLE_INFO.morningHours, lang)}
                 </p>
-                <p className="text-xs text-[var(--text-secondary)]">
-                  Quiet prayer, morning darshan &amp; reflection
+                <p className="text-xs sm:text-sm text-[var(--text-secondary)]">
+                  {lang === 'mr'
+                    ? 'शांत प्रार्थना व सकाळचे दर्शन'
+                    : 'Quiet prayer, morning darshan & reflection'}
                 </p>
               </div>
 
               <div className="rounded-xl bg-[var(--bg-elevated)]/70 border border-[var(--border-subtle)] p-5 space-y-1">
                 <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-                  Evening Session
+                  {lang === 'mr' ? 'सायंकाळचे सत्र' : 'Evening Session'}
                 </p>
                 <p className="tabular-nums text-xl font-semibold text-[var(--text-primary)]">
-                  {TEMPLE_INFO.eveningHours}
+                  {t(TEMPLE_INFO.eveningHours, lang)}
                 </p>
-                <p className="text-xs text-[var(--text-secondary)]">
-                  Evening arati, kirtan &amp; devotional atmosphere
+                <p className="text-xs sm:text-sm text-[var(--text-secondary)]">
+                  {lang === 'mr'
+                    ? 'सायंकाळची आरती व कीर्तन'
+                    : 'Evening arati, kirtan & devotional atmosphere'}
                 </p>
               </div>
             </div>
           </div>
 
           <p className="text-xs sm:text-sm text-[var(--text-secondary)] border-t border-[var(--border-subtle)] pt-4 leading-relaxed">
-            {TEMPLE_INFO.hoursDisclaimer}
+            {t(TEMPLE_INFO.hoursDisclaimer, lang)}
           </p>
         </div>
       </section>
@@ -181,48 +215,65 @@ export function VisitUsView({ onOpenContactModal }: VisitUsViewProps) {
       {/* Reaching Kankavli */}
       <section className="space-y-6">
         <div className="space-y-2">
-          <p className="text-xs uppercase tracking-[0.18em] font-semibold text-[var(--accent-gold)]">
-            Travel Connections
+          <p className="text-xs uppercase tracking-[0.18em] font-semibold text-[var(--accent-gold-text)]">
+            {lang === 'mr' ? 'प्रवास मार्ग' : 'Travel Connections'}
           </p>
           <h2 className="font-serif text-3xl font-semibold text-[var(--text-primary)]">
-            Reaching Kankavli in Sindhudurg
+            {lang === 'mr'
+              ? 'कणकवली (सिंधुदुर्ग) येथे कसे पोहोचावे'
+              : 'Reaching Kankavli in Sindhudurg'}
           </h2>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
           <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 space-y-2.5">
-            <Train className="w-5 h-5 text-[var(--accent-blue)]" aria-hidden="true" />
+            <Train
+              className="w-5 h-5 text-[var(--accent-blue-text)]"
+              aria-hidden="true"
+            />
             <h3 className="font-serif text-xl font-semibold text-[var(--text-primary)]">
-              By Rail — Kankavli (KKW)
+              {lang === 'mr'
+                ? 'रेल्वे मार्ग — कणकवली (KKW)'
+                : 'By Rail — Kankavli (KKW)'}
             </h3>
-            <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
-              Kankavli is a major station on the Konkan Railway line connecting
-              Mumbai, Pune-area routes, and Goa. Auto-rickshaws are readily
-              available outside the station for Bandhkarwadi.
+            <p className="text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed">
+              {lang === 'mr'
+                ? 'मुंबई, पुणे व गोव्याला जोडणाऱ्या कोकण रेल्वेवरील प्रमुख स्थानक. स्टेशनबाहेरून बांधकरवाडीसाठी रिक्षा सहज उपलब्ध असतात.'
+                : 'Kankavli is a major station on the Konkan Railway line connecting Mumbai, Pune-area routes, and Goa. Auto-rickshaws are readily available outside the station for Bandhkarwadi.'}
             </p>
           </div>
 
           <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 space-y-2.5">
-            <Bus className="w-5 h-5 text-[var(--accent-saffron)]" aria-hidden="true" />
+            <Bus
+              className="w-5 h-5 text-[var(--accent-saffron-text)]"
+              aria-hidden="true"
+            />
             <h3 className="font-serif text-xl font-semibold text-[var(--text-primary)]">
-              By Road — NH 66 &amp; ST Stand
+              {lang === 'mr'
+                ? 'रस्ता मार्ग — NH 66 व एसटी स्टँड'
+                : 'By Road — NH 66 & ST Stand'}
             </h3>
-            <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
-              Located along the Mumbai–Goa Highway (NH 66) corridor with
-              frequent MSRTC and regional buses into Kankavli ST Stand. Check
-              neighborhood parking locally if arriving by car.
+            <p className="text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed">
+              {lang === 'mr'
+                ? 'मुंबई-गोवा महामार्गावर (NH 66) वसलेले असून एसटी स्टँडवर नियमित बसेस येतात. चारचाकी वाहनांसाठी परिसरात पार्किंगची खात्री करावी.'
+                : 'Located along the Mumbai–Goa Highway (NH 66) corridor with frequent MSRTC and regional buses into Kankavli ST Stand. Check neighborhood parking locally if arriving by car.'}
             </p>
           </div>
 
           <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 space-y-2.5">
-            <Plane className="w-5 h-5 text-[var(--accent-gold)]" aria-hidden="true" />
+            <Plane
+              className="w-5 h-5 text-[var(--accent-gold-text)]"
+              aria-hidden="true"
+            />
             <h3 className="font-serif text-xl font-semibold text-[var(--text-primary)]">
-              By Air — Sindhudurg (Chipi)
+              {lang === 'mr'
+                ? 'विमान मार्ग — सिंधुदुर्ग (चिपी)'
+                : 'By Air — Sindhudurg (Chipi)'}
             </h3>
-            <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
-              Sindhudurg Airport (Chipi) serves the district, with road taxi
-              access via regional highways toward Kankavli town. Confirm local
-              taxi availability prior to arrival.
+            <p className="text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed">
+              {lang === 'mr'
+                ? 'सिंधुदुर्ग विमानतळ (चिपी) येथून रस्तेमार्गे टॅक्सीने कणकवली शहरात येता येते. प्रवासापूर्वी टॅक्सी उपलब्धता तपासून घ्या.'
+                : 'Sindhudurg Airport (Chipi) serves the district, with road taxi access via regional highways toward Kankavli town. Confirm local taxi availability prior to arrival.'}
             </p>
           </div>
         </div>
@@ -232,77 +283,92 @@ export function VisitUsView({ onOpenContactModal }: VisitUsViewProps) {
       <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/65 p-7 sm:p-10 space-y-6">
         <div className="space-y-2">
           <h2 className="font-serif text-3xl font-semibold text-[var(--text-primary)]">
-            Simple Sanctuary Etiquette &amp; Comfort Guide
+            {lang === 'mr'
+              ? 'मंदिर शिष्टाचार व सोयी-सुविधा'
+              : 'Simple Sanctuary Etiquette & Comfort Guide'}
           </h2>
-          <p className="text-sm sm:text-base text-[var(--text-secondary)]">
-            Nothing complicated—these thoughtful customs keep the prayer hall
-            serene for every visitor.
+          <p className="text-base text-[var(--text-secondary)]">
+            {lang === 'mr'
+              ? 'सभागृहातील शांतता जपण्यासाठी खालील साधे नियम पाळावेत.'
+              : 'Nothing complicated—these thoughtful customs keep the prayer hall serene for every visitor.'}
           </p>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div className="rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-5 space-y-2">
             <Footprints
-              className="w-5 h-5 text-[var(--accent-saffron)]"
+              className="w-5 h-5 text-[var(--accent-saffron-text)]"
               aria-hidden="true"
             />
             <h3 className="font-serif text-lg font-semibold text-[var(--text-primary)]">
-              Footwear Outside
+              {lang === 'mr' ? 'चपला बाहेर काढा' : 'Footwear Outside'}
             </h3>
-            <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
-              Please remove shoes neatly at the designated area before stepping
-              onto the prayer hall floor.
+            <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
+              {lang === 'mr'
+                ? 'प्रार्थना सभागृहात प्रवेश करण्यापूर्वी नेमलेल्या जागी चपला ठेवा.'
+                : 'Please remove shoes neatly at the designated area before stepping onto the prayer hall floor.'}
             </p>
           </div>
 
           <div className="rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-5 space-y-2">
-            <Shirt className="w-5 h-5 text-[var(--accent-blue)]" aria-hidden="true" />
+            <Shirt
+              className="w-5 h-5 text-[var(--accent-blue-text)]"
+              aria-hidden="true"
+            />
             <h3 className="font-serif text-lg font-semibold text-[var(--text-primary)]">
-              Modest Dress
+              {lang === 'mr' ? 'सभ्य वेशभूषा' : 'Modest Dress'}
             </h3>
-            <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
-              Clean, modest traditional or neat casual clothing covering
-              shoulders and knees is warmly appreciated.
+            <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
+              {lang === 'mr'
+                ? 'स्वच्छ, साधे आणि खांदे व गुडघे झाकतील असे कपडे अपेक्षित आहेत.'
+                : 'Clean, modest traditional or neat casual clothing covering shoulders and knees is warmly appreciated.'}
             </p>
           </div>
 
           <div className="rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-5 space-y-2">
-            <VolumeX className="w-5 h-5 text-[var(--accent-gold)]" aria-hidden="true" />
+            <VolumeX
+              className="w-5 h-5 text-[var(--accent-gold-text)]"
+              aria-hidden="true"
+            />
             <h3 className="font-serif text-lg font-semibold text-[var(--text-primary)]">
-              Phones on Silent
+              {lang === 'mr' ? 'फोन सायलेंट ठेवा' : 'Phones on Silent'}
             </h3>
-            <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
-              Kindly silence mobile ringtones inside the temple hall so kirtan
-              and prayer remain undisturbed.
+            <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
+              {lang === 'mr'
+                ? 'कीर्तन व प्रार्थनेत व्यत्यय येऊ नये म्हणून रिंगटोन बंद ठेवा.'
+                : 'Kindly silence mobile ringtones inside the temple hall so kirtan and prayer remain undisturbed.'}
             </p>
           </div>
 
           <div className="rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-5 space-y-2">
             <CameraOff
-              className="w-5 h-5 text-[var(--accent-maroon)]"
+              className="w-5 h-5 text-[var(--accent-maroon-text)]"
               aria-hidden="true"
             />
             <h3 className="font-serif text-lg font-semibold text-[var(--text-primary)]">
-              Mindful Photography
+              {lang === 'mr' ? 'विवेकी छायाचित्रण' : 'Mindful Photography'}
             </h3>
-            <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
-              Avoid flash photography or intrusive video during arati; ask
-              volunteers locally before photographing altar spaces.
+            <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
+              {lang === 'mr'
+                ? 'आरतीदरम्यान फ्लॅश टाळा व स्वयंसेवकांना विचारूनच फोटो काढा.'
+                : 'Avoid flash photography or intrusive video during arati; ask volunteers locally before photographing altar spaces.'}
             </p>
           </div>
         </div>
 
-        <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
-          Accessibility note: Bandhkarwadi center is a neighborhood space;
-          seniors or guests needing step-free entry or seating assistance are
-          encouraged to verify entrance access locally ahead of arrival.
+        <p className="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">
+          {lang === 'mr'
+            ? 'सुलभ प्रवेश सूचना: ज्येष्ठ नागरिक किंवा विशेष बसण्याची व्यवस्था हवी असल्यास कृपया येण्यापूर्वी स्थानिक स्वयंसेवकांशी संपर्क साधा.'
+            : 'Accessibility note: Bandhkarwadi center is a neighborhood space; seniors or guests needing step-free entry or seating assistance are encouraged to verify entrance access locally ahead of arrival.'}
         </p>
       </section>
 
       {/* First-Time Visitor FAQs Accordion */}
       <section className="max-w-4xl space-y-6">
         <h2 className="font-serif text-3xl font-semibold text-[var(--text-primary)]">
-          Frequently Asked Visitor Questions
+          {lang === 'mr'
+            ? 'नेहमी विचारले जाणारे प्रश्न'
+            : 'Frequently Asked Visitor Questions'}
         </h2>
 
         <div className="divide-y divide-[var(--border-subtle)] rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] overflow-hidden">
@@ -314,12 +380,13 @@ export function VisitUsView({ onOpenContactModal }: VisitUsViewProps) {
                   type="button"
                   onClick={() => setOpenFaqIdx(isOpen ? null : idx)}
                   aria-expanded={isOpen}
-                  className="w-full text-left px-6 py-5 flex items-center justify-between gap-4 hover:bg-[var(--bg-elevated)]/40 transition-colors cursor-pointer"
+                  className="w-full min-h-[48px] text-left px-6 py-5 flex items-center justify-between gap-4 hover:bg-[var(--bg-elevated)]/40 transition-colors cursor-pointer"
                 >
                   <span className="font-serif text-xl font-semibold text-[var(--text-primary)]">
-                    {faq.q}
+                    {t(faq.q, lang)}
                   </span>
                   <ChevronDown
+                    aria-hidden="true"
                     className={`w-5 h-5 text-[var(--text-secondary)] shrink-0 transition-transform duration-200 ${
                       isOpen ? 'rotate-180' : ''
                     }`}
@@ -327,7 +394,7 @@ export function VisitUsView({ onOpenContactModal }: VisitUsViewProps) {
                 </button>
                 {isOpen && (
                   <div className="px-6 pb-5 text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed">
-                    {faq.a}
+                    {t(faq.a, lang)}
                   </div>
                 )}
               </div>

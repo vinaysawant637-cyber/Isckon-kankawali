@@ -1,23 +1,54 @@
-import { useCallback, useEffect, useState } from 'react';
-import { AnimatePresence, motion, MotionConfig } from 'motion/react';
-import { AboutView } from './components/AboutView';
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
+import { motion, MotionConfig } from 'motion/react';
+import { MessageCircle } from 'lucide-react';
 import { ContactFooter } from './components/ContactFooter';
 import { ContactModal } from './components/ContactModal';
-import { DonateView } from './components/DonateView';
 import { HomeView } from './components/HomeView';
-import { MediaView } from './components/MediaView';
-import { PhilosophyView } from './components/PhilosophyView';
-import { SundayFeastView } from './components/SundayFeastView';
+import { MobileActionBar } from './components/MobileActionBar';
 import { TempleHeader } from './components/TempleHeader';
-import { VisitUsView } from './components/VisitUsView';
 import {
   PAGE_LABELS,
   PHILOSOPHY_TOPICS,
+  t,
   TEMPLE_INFO,
+  UI_COPY,
+  type Language,
   type PageId,
 } from './data/templeData';
 
+const AboutView = lazy(() =>
+  import('./components/AboutView').then((m) => ({ default: m.AboutView })),
+);
+const VisitUsView = lazy(() =>
+  import('./components/VisitUsView').then((m) => ({ default: m.VisitUsView })),
+);
+const SundayFeastView = lazy(() =>
+  import('./components/SundayFeastView').then((m) => ({
+    default: m.SundayFeastView,
+  })),
+);
+const PhilosophyView = lazy(() =>
+  import('./components/PhilosophyView').then((m) => ({
+    default: m.PhilosophyView,
+  })),
+);
+const MediaView = lazy(() =>
+  import('./components/MediaView').then((m) => ({ default: m.MediaView })),
+);
+const DonateView = lazy(() =>
+  import('./components/DonateView').then((m) => ({ default: m.DonateView })),
+);
+
 const THEME_STORAGE_KEY = 'iskcon_kankavli_theme';
+const LANG_STORAGE_KEY = 'iskcon_kankavli_lang';
+
 const VALID_PAGES: PageId[] = [
   'home',
   'about',
@@ -33,40 +64,81 @@ export interface NavigateOptions {
   mediaId?: string;
 }
 
-function getPageFromHash(): PageId {
-  const hash = window.location.hash.replace(/^#/, '').split('/')[0] as PageId;
-  return VALID_PAGES.includes(hash) ? hash : 'home';
+function parseHash(): { page: PageId; subId?: string } {
+  const raw = window.location.hash.replace(/^#/, '');
+  const [rawPage, subId] = raw.split('/');
+  const page = VALID_PAGES.includes(rawPage as PageId)
+    ? (rawPage as PageId)
+    : 'home';
+  return { page, subId: subId || undefined };
+}
+
+function buildHash(page: PageId, subId?: string): string {
+  return subId ? `#${page}/${subId}` : `#${page}`;
 }
 
 export function App() {
-  const [activePage, setActivePage] = useState<PageId>(getPageFromHash);
-  const [selectedTopicId, setSelectedTopicId] = useState<string>(
-    PHILOSOPHY_TOPICS[0].id,
+  const initialHash = parseHash();
+  const [activePage, setActivePage] = useState<PageId>(initialHash.page);
+  const [selectedTopicId, setSelectedTopicId] = useState<string>(() =>
+    initialHash.page === 'philosophy' &&
+    initialHash.subId &&
+    PHILOSOPHY_TOPICS.some((topic) => topic.id === initialHash.subId)
+      ? initialHash.subId
+      : PHILOSOPHY_TOPICS[0].id,
   );
-  const [selectedMediaId, setSelectedMediaId] = useState<string | null>(null);
+  const [selectedMediaId, setSelectedMediaId] = useState<string | null>(() =>
+    initialHash.page === 'media' && initialHash.subId ? initialHash.subId : null,
+  );
   const [isDark, setIsDark] = useState<boolean>(() => {
     try {
-      return localStorage.getItem(THEME_STORAGE_KEY) === 'dark';
+      return document.documentElement.classList.contains('dark');
     } catch {
       return false;
     }
   });
+  const [lang, setLang] = useState<Language>(() => {
+    try {
+      const saved = localStorage.getItem(LANG_STORAGE_KEY);
+      return saved === 'mr' ? 'mr' : 'en';
+    } catch {
+      return 'en';
+    }
+  });
   const [contactModalOpen, setContactModalOpen] = useState(false);
 
-  useEffect(() => {
-    const onHashChange = () => {
-      setActivePage(getPageFromHash());
-    };
-    window.addEventListener('hashchange', onHashChange);
-    return () => window.removeEventListener('hashchange', onHashChange);
+  const mainRef = useRef<HTMLElement>(null);
+  const isFirstMount = useRef(true);
+
+  const syncStateFromHash = useCallback(() => {
+    const { page, subId } = parseHash();
+    setActivePage(page);
+    if (page === 'philosophy') {
+      if (subId && PHILOSOPHY_TOPICS.some((topic) => topic.id === subId)) {
+        setSelectedTopicId(subId);
+      }
+      setSelectedMediaId(null);
+    } else if (page === 'media') {
+      setSelectedMediaId(subId ?? null);
+    } else {
+      setSelectedMediaId(null);
+    }
+    window.scrollTo({ top: 0, behavior: 'auto' });
   }, []);
+
+  useEffect(() => {
+    window.addEventListener('hashchange', syncStateFromHash);
+    return () => window.removeEventListener('hashchange', syncStateFromHash);
+  }, [syncStateFromHash]);
 
   useEffect(() => {
     const root = document.documentElement;
     if (isDark) {
       root.classList.add('dark');
+      root.style.colorScheme = 'dark';
     } else {
       root.classList.remove('dark');
+      root.style.colorScheme = 'light';
     }
     try {
       localStorage.setItem(THEME_STORAGE_KEY, isDark ? 'dark' : 'light');
@@ -76,91 +148,185 @@ export function App() {
   }, [isDark]);
 
   useEffect(() => {
-    document.documentElement.lang = 'en';
-    const pageTitle = PAGE_LABELS[activePage];
+    document.documentElement.lang = lang;
+    try {
+      localStorage.setItem(LANG_STORAGE_KEY, lang);
+    } catch {
+      // Ignore storage error
+    }
+  }, [lang]);
+
+  useEffect(() => {
+    const templeName = t(TEMPLE_INFO.name, lang);
+    const pageTitle = t(PAGE_LABELS[activePage], lang);
     document.title =
       activePage === 'home'
-        ? `${TEMPLE_INFO.name} — Bandhkarwadi, Sindhudurg`
-        : `${pageTitle} | ${TEMPLE_INFO.name}`;
-  }, [activePage]);
+        ? `${templeName} — ${t(TEMPLE_INFO.addressLine1, lang)}`
+        : `${pageTitle} | ${templeName}`;
+
+    if (isFirstMount.current) {
+      isFirstMount.current = false;
+      return;
+    }
+
+    mainRef.current?.focus({ preventScroll: true });
+  }, [activePage, lang]);
 
   const handleNavigate = useCallback(
     (page: PageId, options?: NavigateOptions) => {
-      if (options?.topicId) {
-        setSelectedTopicId(options.topicId);
-      }
-      if (options?.mediaId !== undefined) {
-        setSelectedMediaId(options.mediaId);
-      } else if (page !== 'media') {
+      let subId: string | undefined;
+      if (page === 'philosophy') {
+        const nextTopic = options?.topicId ?? selectedTopicId;
+        setSelectedTopicId(nextTopic);
+        subId = nextTopic;
+      } else if (page === 'media') {
+        const nextMedia = options?.mediaId ?? undefined;
+        setSelectedMediaId(nextMedia ?? null);
+        subId = nextMedia;
+      } else {
         setSelectedMediaId(null);
       }
+
       setActivePage(page);
-      if (window.location.hash !== `#${page}`) {
-        window.history.pushState(null, '', `#${page}`);
+      const nextHash = buildHash(page, subId);
+      if (window.location.hash !== nextHash) {
+        window.history.pushState(null, '', nextHash);
       }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     },
-    [],
+    [selectedTopicId],
   );
+
+  const handleSelectTopic = useCallback((topicId: string) => {
+    setSelectedTopicId(topicId);
+    const nextHash = buildHash('philosophy', topicId);
+    if (window.location.hash !== nextHash) {
+      window.history.replaceState(null, '', nextHash);
+    }
+  }, []);
+
+  const handleSelectMediaItem = useCallback((mediaId: string | null) => {
+    setSelectedMediaId(mediaId);
+    const nextHash = buildHash('media', mediaId ?? undefined);
+    if (window.location.hash !== nextHash) {
+      window.history.replaceState(null, '', nextHash);
+    }
+  }, []);
+
+  const pageAnnouncement = `${t(PAGE_LABELS[activePage], lang)} — ${t(
+    TEMPLE_INFO.name,
+    lang,
+  )}`;
 
   return (
     <MotionConfig reducedMotion="user">
       <div className="min-h-screen flex flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)] selection:bg-[var(--accent-saffron)]/20">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2.5 focus:rounded-full focus:bg-[var(--accent-blue)] focus:text-white focus:text-sm focus:font-semibold"
+        >
+          {t(UI_COPY.skipToContent, lang)}
+        </a>
+
+        <div role="status" aria-live="polite" className="sr-only">
+          {pageAnnouncement}
+        </div>
+
         <TempleHeader
           activePage={activePage}
           onNavigate={handleNavigate}
           isDark={isDark}
           onToggleTheme={() => setIsDark((prev) => !prev)}
+          lang={lang}
+          onToggleLang={() => setLang((prev) => (prev === 'en' ? 'mr' : 'en'))}
           onOpenContactModal={() => setContactModalOpen(true)}
         />
 
-        <main className="flex-1">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={activePage}
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.22, ease: 'easeOut' }}
+        <main
+          id="main-content"
+          ref={mainRef}
+          tabIndex={-1}
+          className="flex-1 outline-none"
+        >
+          <motion.div
+            key={activePage}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.18, ease: 'easeOut' }}
+          >
+            {activePage === 'home' && (
+              <HomeView
+                lang={lang}
+                onNavigate={handleNavigate}
+                onOpenContactModal={() => setContactModalOpen(true)}
+              />
+            )}
+            <Suspense
+              fallback={
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 text-sm text-[var(--text-secondary)]">
+                  {lang === 'mr' ? 'माहिती लोड होत आहे...' : 'Loading page...'}
+                </div>
+              }
             >
-              {activePage === 'home' && (
-                <HomeView
-                  onNavigate={handleNavigate}
-                  onOpenContactModal={() => setContactModalOpen(true)}
-                />
-              )}
               {activePage === 'about' && (
-                <AboutView onNavigate={handleNavigate} />
+                <AboutView lang={lang} onNavigate={handleNavigate} />
               )}
               {activePage === 'visit' && (
                 <VisitUsView
+                  lang={lang}
                   onOpenContactModal={() => setContactModalOpen(true)}
                 />
               )}
-              {activePage === 'sunday' && <SundayFeastView />}
+              {activePage === 'sunday' && <SundayFeastView lang={lang} />}
               {activePage === 'philosophy' && (
                 <PhilosophyView
+                  lang={lang}
                   selectedTopicId={selectedTopicId}
-                  onSelectTopic={setSelectedTopicId}
+                  onSelectTopic={handleSelectTopic}
                 />
               )}
               {activePage === 'media' && (
                 <MediaView
+                  lang={lang}
                   initialItemId={selectedMediaId}
-                  onClearInitialItem={() => setSelectedMediaId(null)}
+                  onSelectItem={handleSelectMediaItem}
                 />
               )}
-              {activePage === 'donate' && <DonateView />}
-            </motion.div>
-          </AnimatePresence>
+              {activePage === 'donate' && <DonateView lang={lang} />}
+            </Suspense>
+          </motion.div>
         </main>
 
         <ContactFooter
+          lang={lang}
           onNavigate={handleNavigate}
           onOpenContactModal={() => setContactModalOpen(true)}
         />
 
+        <MobileActionBar lang={lang} />
+
+        {/* Desktop Direct WhatsApp Contact Button */}
+        <a
+          href={`${TEMPLE_INFO.whatsappHref}?text=${encodeURIComponent(
+            lang === 'mr'
+              ? 'हरे कृष्ण! मला इस्कॉन कणकवली मंदिराबाबत माहिती हवी आहे.'
+              : 'Hare Krishna! I would like to connect with ISKCON Kankavli.',
+          )}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={
+            lang === 'mr'
+              ? `व्हॉट्सॲपवर संपर्क साधा (${TEMPLE_INFO.phoneDisplay})`
+              : `Chat on WhatsApp (${TEMPLE_INFO.phoneDisplay})`
+          }
+          className="hidden md:inline-flex fixed bottom-6 right-6 z-40 items-center gap-2.5 h-12 px-5 rounded-full bg-[#0E7458] hover:bg-[#0B5C46] text-white text-sm font-semibold shadow-lg border border-white/15 transition-transform hover:-translate-y-0.5"
+        >
+          <MessageCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
+          <span>{lang === 'mr' ? 'व्हॉट्सॲप संपर्क' : 'WhatsApp'}</span>
+        </a>
+
         <ContactModal
+          lang={lang}
           isOpen={contactModalOpen}
           onClose={() => setContactModalOpen(false)}
         />

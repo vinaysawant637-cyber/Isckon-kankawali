@@ -8,25 +8,58 @@
       name="description"
       content="Experience Krishna consciousness through devotion, kirtan, Bhagavad Gita wisdom, and community seva at ISKCON Kankavli, Bandhkarwadi, Sindhudurg, Maharashtra."
     />
+    <meta name="theme-color" content="#FCF9F2" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0D121B" media="(prefers-color-scheme: dark)" />
+    <!-- TODO(content): Replace canonical/og:url/og:image domain once production domain is finalized -->
+    <link rel="canonical" href="https://ais-pre-qg6jwttfwlzvqzh4ut6psd-967627425594.asia-southeast1.run.app/" />
     <meta property="og:title" content="ISKCON Kankavli — Spiritual Sanctuary in Sindhudurg" />
     <meta
       property="og:description"
       content="Come as you are. Experience peace. Discover Krishna at ISKCON Kankavli, Bandhkarwadi, Maharashtra."
     />
     <meta property="og:type" content="website" />
+    <meta
+      property="og:url"
+      content="https://ais-pre-qg6jwttfwlzvqzh4ut6psd-967627425594.asia-southeast1.run.app/"
+    />
+    <meta property="og:image" content="/assets/aistudio/image_46807067.webp" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="/assets/aistudio/image_46807067.webp" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Tiro+Devanagari+Marathi:ital@0;1&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Tiro+Devanagari+Marathi:ital@0;1&display=swap"
       rel="stylesheet"
     />
+    <script>
+      (function () {
+        try {
+          var savedTheme = localStorage.getItem('iskcon_kankavli_theme');
+          var prefersDark =
+            window.matchMedia &&
+            window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var isDark = savedTheme ? savedTheme === 'dark' : prefersDark;
+          if (isDark) {
+            document.documentElement.classList.add('dark');
+            document.documentElement.style.colorScheme = 'dark';
+          } else {
+            document.documentElement.style.colorScheme = 'light';
+          }
+          var savedLang = localStorage.getItem('iskcon_kankavli_lang');
+          if (savedLang === 'mr' || savedLang === 'en') {
+            document.documentElement.lang = savedLang;
+          }
+        } catch (e) {}
+      })();
+    </script>
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
         "@type": "HinduTemple",
         "name": "ISKCON Kankavli",
+        "url": "https://ais-pre-qg6jwttfwlzvqzh4ut6psd-967627425594.asia-southeast1.run.app/",
+        "image": "/assets/aistudio/image_46807067.webp",
         "telephone": "+91-96656-41509",
         "description": "Spiritual sanctuary and community center for ISKCON Kankavli in Bandhkarwadi, Sindhudurg, Maharashtra.",
         "address": {
@@ -37,6 +70,11 @@
           "postalCode": "416602",
           "addressCountry": "IN"
         },
+        "geo": {
+          "@type": "GeoCoordinates",
+          "latitude": 16.265,
+          "longitude": 73.705
+        },
         "openingHours": ["Mo-Su 06:00-09:00", "Mo-Su 18:00-21:00"]
       }
     </script>
@@ -46,4 +84,3 @@
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
-

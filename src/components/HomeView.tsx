@@ -1,31 +1,38 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
+  ArrowUpRight,
   BookOpen,
   Calendar,
+  Check,
+  Clock,
   Compass,
+  Copy,
   Images,
   MapPin,
+  Moon,
+  Music,
   Phone,
-  Sparkles,
-  Sunrise,
-  Sunset,
+  Sun,
+  Utensils,
 } from 'lucide-react';
 import { motion, useScroll, useTransform } from 'motion/react';
 import type { NavigateOptions } from '../App';
 import {
-  FESTIVALS_CALENDAR,
   GITA_VERSES,
-  KONKAN_VERSE,
   MEDIA_ITEMS,
   PHILOSOPHY_TOPICS,
+  t,
   TEMPLE_INFO,
+  UI_COPY,
+  type Language,
   type PageId,
 } from '../data/templeData';
 import { ResilientImage } from './ResilientImage';
 import { SacredOrnament } from './SacredDivider';
 
 interface HomeViewProps {
+  lang: Language;
   onNavigate: (page: PageId, options?: NavigateOptions) => void;
   onOpenContactModal: () => void;
 }
@@ -38,18 +45,22 @@ function getISTDarshanStatus() {
   const isMorningOpen = mins >= 360 && mins < 540;
   const isEveningOpen = mins >= 1080 && mins < 1260;
 
-  let nextNote = 'Next darshan at 6:00 AM';
+  let nextNoteKey:
+    | 'morningOpenNote'
+    | 'eveningOpenNote'
+    | 'nextMorningNote'
+    | 'nextEveningNote' = 'nextMorningNote';
   if (isMorningOpen) {
-    nextNote = 'Morning darshan open until 9:00 AM';
+    nextNoteKey = 'morningOpenNote';
   } else if (isEveningOpen) {
-    nextNote = 'Evening darshan open until 9:00 PM';
+    nextNoteKey = 'eveningOpenNote';
   } else if (mins >= 540 && mins < 1080) {
-    nextNote = 'Next darshan at 6:00 PM';
+    nextNoteKey = 'nextEveningNote';
   }
 
   return {
     isOpen: isMorningOpen || isEveningOpen,
-    nextNote,
+    nextNoteKey,
     timeFormatted: istDate.toLocaleTimeString('en-IN', {
       hour: '2-digit',
       minute: '2-digit',
@@ -58,8 +69,13 @@ function getISTDarshanStatus() {
   };
 }
 
-export function HomeView({ onNavigate, onOpenContactModal }: HomeViewProps) {
+export function HomeView({
+  lang,
+  onNavigate,
+  onOpenContactModal,
+}: HomeViewProps) {
   const [istStatus, setIstStatus] = useState(getISTDarshanStatus);
+  const [copiedAddress, setCopiedAddress] = useState(false);
   const heroRef = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({
     target: heroRef,
@@ -74,7 +90,6 @@ export function HomeView({ onNavigate, onOpenContactModal }: HomeViewProps) {
     return () => window.clearInterval(id);
   }, []);
 
-  const featuredVerse = GITA_VERSES[0];
   const closingVerse = GITA_VERSES[2];
   const galleryPreview = MEDIA_ITEMS.slice(0, 4);
   const mapsUrl =
@@ -151,88 +166,173 @@ export function HomeView({ onNavigate, onOpenContactModal }: HomeViewProps) {
         </div>
       </section>
 
-      {/* SECTION 3: MODERN ARCHITECTURAL DARSHAN RIBBON */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] overflow-hidden shadow-xs">
-          <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-[var(--border-subtle)]">
-            {/* Live Status Column */}
-            <div className="lg:col-span-4 p-6 sm:p-7 flex flex-col justify-between gap-4 bg-[var(--bg-elevated)]/40">
-              <div className="space-y-2">
-                <div className="inline-flex items-center gap-2.5">
-                  <span className="relative flex h-2.5 w-2.5">
-                    {istStatus.isOpen && (
-                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[var(--status-success)] opacity-75" />
-                    )}
-                    <span
-                      className={`relative inline-flex rounded-full h-2.5 w-2.5 ${
-                        istStatus.isOpen
-                          ? 'bg-[var(--status-success)]'
-                          : 'bg-[var(--accent-gold)]'
-                      }`}
-                    />
-                  </span>
-                  <span className="text-xs uppercase tracking-[0.16em] font-semibold text-[var(--text-primary)]">
-                    {istStatus.isOpen ? 'Open for Darshan' : 'Sanctuary Hours'}
-                  </span>
-                </div>
-                <p className="font-serif text-2xl font-semibold text-[var(--text-primary)]">
-                  {istStatus.nextNote}
-                </p>
-              </div>
-              <p className="tabular-nums text-xs text-[var(--text-secondary)]">
-                Kankavli IST · {istStatus.timeFormatted}
-              </p>
-            </div>
+      {/* SECTION 3: TEMPLE TIMINGS BANNER */}
+      <section
+        aria-label="Temple Timings"
+        className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"
+      >
+        <div className="relative rounded-2xl border border-[#D4AF37]/45 bg-[#0D131F] text-[#FAF7F0] overflow-hidden shadow-[0_14px_40px_-14px_rgba(10,14,23,0.55),0_0_24px_-8px_rgba(212,175,55,0.2)]">
+          {/* Subtle golden top-left ambient glow */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,rgba(212,175,55,0.14),transparent_55%)]"
+          />
 
-            {/* Morning & Evening Schedule Columns */}
-            <div className="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-[var(--border-subtle)]">
-              <div className="p-6 sm:p-7 flex flex-col justify-center gap-1.5">
-                <div className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.14em] font-semibold text-[var(--accent-saffron)]">
-                  <Sunrise className="w-4 h-4" aria-hidden="true" />
-                  <span>Morning</span>
+          <div className="relative grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[1.32fr_1fr_1fr_1.05fr] divide-y md:divide-y-0 divide-[#D4AF37]/20">
+            {/* Column 1: Temple Timings Intro + Golden Lotus Divider */}
+            <div className="p-6 sm:p-7 flex flex-col justify-between gap-5 md:border-b md:border-r lg:border-b-0 border-[#D4AF37]/20">
+              <div className="flex items-start gap-4">
+                <div className="w-11 h-11 rounded-full border border-[#D4AF37]/45 bg-[#D4AF37]/10 flex items-center justify-center shrink-0 text-[#E5B94E] shadow-[0_0_16px_-4px_rgba(212,175,55,0.35)]">
+                  <Clock className="w-5 h-5" aria-hidden="true" />
                 </div>
-                <p className="tabular-nums text-xl sm:text-2xl font-semibold text-[var(--text-primary)]">
-                  {TEMPLE_INFO.morningHours}
-                </p>
-                <p className="text-xs text-[var(--text-secondary)]">
-                  Daily morning altar darshan
-                </p>
+                <div className="space-y-1.5">
+                  <h2 className="font-serif text-2xl sm:text-3xl font-semibold text-[#FAF7F0] leading-tight">
+                    Temple Timings
+                  </h2>
+                  <p className="text-sm text-[#CFC8BC] leading-relaxed">
+                    Plan your visit and be a part of our spiritual journey.
+                  </p>
+                  <p className="text-xs text-[#E5B94E] tabular-nums pt-0.5">
+                    {istStatus.isOpen
+                      ? t(UI_COPY.home.openNow, lang)
+                      : t(UI_COPY.home[istStatus.nextNoteKey], lang)}{' '}
+                    · IST {istStatus.timeFormatted}
+                  </p>
+                </div>
               </div>
 
-              <div className="p-6 sm:p-7 flex flex-col justify-center gap-1.5">
-                <div className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.14em] font-semibold text-[var(--accent-blue)]">
-                  <Sunset className="w-4 h-4" aria-hidden="true" />
-                  <span>Evening</span>
-                </div>
-                <p className="tabular-nums text-xl sm:text-2xl font-semibold text-[var(--text-primary)]">
-                  {TEMPLE_INFO.eveningHours}
-                </p>
-                <p className="text-xs text-[var(--text-secondary)]">
-                  Evening arati &amp; kirtan atmosphere
-                </p>
-              </div>
-            </div>
-
-            {/* Direct Temple Desk Actions */}
-            <div className="lg:col-span-3 p-6 sm:p-7 flex flex-col justify-between gap-4">
-              <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
-                Festival or Ekadashi schedules may vary—call ahead to confirm.
-              </p>
-              <div className="flex flex-wrap items-center gap-3">
-                <a
-                  href={TEMPLE_INFO.phoneHref}
-                  className="inline-flex items-center gap-1.5 h-9 px-4 rounded-full bg-[var(--accent-saffron)] hover:bg-[var(--accent-saffron-hover)] text-white text-xs font-medium transition-colors tabular-nums"
+              {/* Delicate Golden Lotus Ornament */}
+              <div
+                aria-hidden="true"
+                className="flex items-center justify-center gap-2.5 pt-1"
+              >
+                <span className="h-px flex-1 bg-gradient-to-r from-transparent via-[#D4AF37]/40 to-[#D4AF37]/75" />
+                <span className="w-1 h-1 rounded-full bg-[#D4AF37]/80" />
+                <svg
+                  viewBox="0 0 48 22"
+                  fill="none"
+                  className="w-9 h-4.5 text-[#E5B94E] shrink-0"
                 >
-                  <Phone className="w-3.5 h-3.5" aria-hidden="true" />
-                  {TEMPLE_INFO.phoneShort}
-                </a>
+                  <path
+                    d="M24 3C25.6 6.8 26.5 10 26.5 13C26.5 15.6 25.3 17.5 24 18.8C22.7 17.5 21.5 15.6 21.5 13C21.5 10 22.4 6.8 24 3Z"
+                    stroke="currentColor"
+                    strokeWidth="1.25"
+                    fill="currentColor"
+                    fillOpacity="0.16"
+                  />
+                  <path
+                    d="M21 17.8C17.3 17.3 14.3 15 13 11.6C16.2 12 19 13.7 20.8 16.4"
+                    stroke="currentColor"
+                    strokeWidth="1.2"
+                    strokeLinecap="round"
+                  />
+                  <path
+                    d="M27 17.8C30.7 17.3 33.7 15 35 11.6C31.8 12 29 13.7 27.2 16.4"
+                    stroke="currentColor"
+                    strokeWidth="1.2"
+                    strokeLinecap="round"
+                  />
+                  <path
+                    d="M17.5 18.8C13.8 19.2 10.6 18 8.5 15.5C11.8 15.3 14.8 16.3 17.2 18"
+                    stroke="currentColor"
+                    strokeWidth="1.1"
+                    strokeLinecap="round"
+                  />
+                  <path
+                    d="M30.5 18.8C34.2 19.2 37.4 18 39.5 15.5C36.2 15.3 33.2 16.3 30.8 18"
+                    stroke="currentColor"
+                    strokeWidth="1.1"
+                    strokeLinecap="round"
+                  />
+                </svg>
+                <span className="w-1 h-1 rounded-full bg-[#D4AF37]/80" />
+                <span className="h-px flex-1 bg-gradient-to-l from-transparent via-[#D4AF37]/40 to-[#D4AF37]/75" />
+              </div>
+            </div>
+
+            {/* Column 2: Morning Darshan with Warm Dawn Backdrop */}
+            <div className="relative overflow-hidden p-6 sm:p-7 flex flex-col justify-center gap-2 md:border-b lg:border-b-0 lg:border-r border-[#D4AF37]/20">
+              <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+                <ResilientImage
+                  src={TEMPLE_INFO.images.hero}
+                  alt=""
+                  className="w-full h-full object-cover object-center opacity-35 scale-110"
+                />
+                <div className="absolute inset-0 bg-gradient-to-br from-[#16131C]/92 via-[#5E2D0F]/68 to-[#0D131F]/95" />
+              </div>
+
+              <div className="relative z-10 space-y-2">
+                <div className="space-y-1">
+                  <Sun className="w-6 h-6 text-[#FBBF24]" aria-hidden="true" />
+                  <p className="text-sm font-semibold text-[#FBBF24] tracking-wide">
+                    Morning
+                  </p>
+                </div>
+                <p className="tabular-nums text-2xl sm:text-[26px] font-semibold text-[#FAF7F0] leading-tight">
+                  {t(TEMPLE_INFO.morningHours, lang)}
+                </p>
+                <p className="text-xs sm:text-sm text-[#D6CFC4]">
+                  Darshan &amp; Aarti
+                </p>
+              </div>
+            </div>
+
+            {/* Column 3: Evening Darshan with Twilight Indigo Backdrop */}
+            <div className="relative overflow-hidden p-6 sm:p-7 flex flex-col justify-center gap-2 md:border-r border-[#D4AF37]/20">
+              <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+                <ResilientImage
+                  src={TEMPLE_INFO.images.hero}
+                  alt=""
+                  className="w-full h-full object-cover object-right opacity-28 scale-110"
+                />
+                <div className="absolute inset-0 bg-gradient-to-br from-[#0D131F]/92 via-[#172855]/68 to-[#090F1D]/96" />
+              </div>
+
+              <div className="relative z-10 space-y-2">
+                <div className="space-y-1">
+                  <Moon className="w-6 h-6 text-[#8EC0FF]" aria-hidden="true" />
+                  <p className="text-sm font-semibold text-[#8EC0FF] tracking-wide">
+                    Evening
+                  </p>
+                </div>
+                <p className="tabular-nums text-2xl sm:text-[26px] font-semibold text-[#FAF7F0] leading-tight">
+                  {t(TEMPLE_INFO.eveningHours, lang)}
+                </p>
+                <p className="text-xs sm:text-sm text-[#D6CFC4]">
+                  Darshan, Aarti &amp; Kirtan
+                </p>
+              </div>
+            </div>
+
+            {/* Column 4: Festivals & Events Calendar CTA */}
+            <div className="p-6 sm:p-7 flex flex-col justify-between gap-4">
+              <div className="space-y-3">
+                <div className="w-10 h-10 rounded-full border border-[#D4AF37]/35 bg-[#D4AF37]/10 flex items-center justify-center text-[#FBBF24]">
+                  <Calendar className="w-5 h-5" aria-hidden="true" />
+                </div>
+                <p className="text-sm text-[#CFC8BC] leading-relaxed">
+                  For festival dates and special events, check our calendar.
+                </p>
+              </div>
+
+              <div className="space-y-2.5">
                 <button
                   type="button"
-                  onClick={onOpenContactModal}
-                  className="text-xs font-medium text-[var(--accent-blue)] hover:text-[var(--accent-saffron)] transition-colors cursor-pointer"
+                  onClick={() => onNavigate('sunday')}
+                  className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 rounded-full border border-[#D4AF37]/65 hover:border-[#FBBF24] bg-[#D4AF37]/10 hover:bg-[#D4AF37]/20 text-[#FDE68A] text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
-                  Visit Guide →
+                  View Calendar
+                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
                 </button>
+                <div>
+                  <button
+                    type="button"
+                    onClick={onOpenContactModal}
+                    className="text-xs text-[#CFC8BC] hover:text-[#FDE68A] transition-colors cursor-pointer"
+                  >
+                    Confirm timings or ask a question →
+                  </button>
+                </div>
               </div>
             </div>
           </div>
@@ -292,7 +392,7 @@ export function HomeView({ onNavigate, onOpenContactModal }: HomeViewProps) {
             />
             <figcaption className="p-5 space-y-1">
               <p className="font-serif text-xl font-semibold text-[var(--text-primary)]">
-                {TEMPLE_INFO.founder}
+                {t(TEMPLE_INFO.founder, lang)}
               </p>
               <p className="text-xs text-[var(--text-secondary)]">
                 Founder-Acharya of the International Society for Krishna
@@ -305,8 +405,8 @@ export function HomeView({ onNavigate, onOpenContactModal }: HomeViewProps) {
 
       <SacredOrnament className="max-w-lg mx-auto px-4" />
 
-      {/* SECTION 5: EXPERIENCE TEMPLE LIFE — BALANCED ASYMMETRIC LAYOUT (ZERO GAP) */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+      {/* SECTION 5: EXPERIENCE TEMPLE LIFE — RESPONSIVE BENTO GRID */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 sm:space-y-10">
         <div className="max-w-2xl space-y-2">
           <p className="text-xs uppercase tracking-[0.18em] font-semibold text-[var(--accent-saffron)]">
             Experience Temple Life
@@ -316,249 +416,281 @@ export function HomeView({ onNavigate, onOpenContactModal }: HomeViewProps) {
           </h2>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-          {/* 1. Darshan — Real ISKCON Kankavli Altar Spotlight (fills vertical height seamlessly) */}
-          <div className="lg:col-span-6 rounded-2xl overflow-hidden border border-[var(--border-subtle)] bg-[var(--bg-surface)] flex flex-col">
-            <div className="relative flex-1 min-h-[300px] sm:min-h-[380px] overflow-hidden">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-stretch">
+          {/* 01. Darshan — Featured Left Altar Bento Card */}
+          <article className="group relative lg:col-span-5 rounded-2xl overflow-hidden border border-[#D4AF37]/45 hover:border-[#FBBF24]/75 bg-[#0D131F] text-[#FAF7F0] min-h-[460px] sm:min-h-[520px] lg:min-h-full flex flex-col justify-between shadow-[0_14px_40px_-14px_rgba(10,14,23,0.55),0_0_24px_-8px_rgba(212,175,55,0.18)] transition-colors">
+            {/* Full-Height Authentic Altar Photograph */}
+            <div className="absolute inset-0 overflow-hidden">
               <ResilientImage
                 src={TEMPLE_INFO.altarImage}
                 alt="Authentic darshan photograph of Sri Sri Jagannath, Baladeva, Subhadra and Sri Sri Gaura Nitai at ISKCON Kankavli"
-                className="w-full h-full object-cover object-center"
+                className="w-full h-full object-cover object-[center_22%] transition-transform duration-700 group-hover:scale-[1.03]"
               />
-              <span className="absolute top-4 left-4 px-3 py-1 rounded-full bg-[#0D121B]/80 text-[#F7F2E8] text-xs font-medium">
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 bg-gradient-to-b from-[#0D131F]/45 via-transparent to-transparent"
+              />
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 bg-gradient-to-t from-[#0D131F] via-[#0D131F]/92 via-[38%] to-transparent"
+              />
+            </div>
+
+            {/* Top Kicker Badge */}
+            <div className="relative z-10 p-5 sm:p-6">
+              <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-[#D4AF37]/45 bg-[#0D131F]/80 backdrop-blur-xs text-xs font-medium text-[#FDE68A]">
+                <svg
+                  viewBox="0 0 24 16"
+                  fill="none"
+                  className="w-4 h-3 text-[#FBBF24] shrink-0"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M12 1.5C13.2 4.2 13.8 6.6 13.8 8.8C13.8 10.6 12.9 12 12 13C11.1 12 10.2 10.6 10.2 8.8C10.2 6.6 10.8 4.2 12 1.5Z"
+                    stroke="currentColor"
+                    strokeWidth="1.3"
+                    fill="currentColor"
+                    fillOpacity="0.25"
+                  />
+                  <path
+                    d="M9.6 12.4C6.8 12 4.6 10.3 3.6 7.8C6 8.1 8.1 9.4 9.4 11.4"
+                    stroke="currentColor"
+                    strokeWidth="1.2"
+                    strokeLinecap="round"
+                  />
+                  <path
+                    d="M14.4 12.4C17.2 12 19.4 10.3 20.4 7.8C18 8.1 15.9 9.4 14.6 11.4"
+                    stroke="currentColor"
+                    strokeWidth="1.2"
+                    strokeLinecap="round"
+                  />
+                </svg>
                 01 · Darshan
               </span>
             </div>
-            <div className="p-6 sm:p-7 space-y-3 border-t border-[var(--border-subtle)] shrink-0">
-              <h3 className="font-serif text-2xl sm:text-3xl font-semibold text-[var(--text-primary)]">
+
+            {/* Bottom Editorial Content + Subtle Gold Lotus Flourish */}
+            <div className="relative z-10 p-6 sm:p-7 pt-24 space-y-3">
+              <h3 className="font-serif text-2xl sm:text-3xl font-semibold text-[#FAF7F0] leading-tight">
                 Stillness Before the Altar
               </h3>
-              <p className="text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed">
+              <p className="text-sm sm:text-[15px] text-[#D6CFC4] leading-relaxed max-w-md">
                 Behold Sri Sri Jagannath, Baladeva, Subhadra and Sri Sri Gaura
-                Nitai during quiet morning ({TEMPLE_INFO.morningHours}) or
-                evening ({TEMPLE_INFO.eveningHours}) hours at Bandhkarwadi.
+                Nitai during quiet morning ({t(TEMPLE_INFO.morningHours, lang)}) or
+                evening ({t(TEMPLE_INFO.eveningHours, lang)}) hours at Bandhkarwadi.
               </p>
-              <button
-                type="button"
-                onClick={() => onNavigate('visit')}
-                className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--accent-saffron)] hover:text-[var(--accent-saffron-hover)] pt-1 cursor-pointer"
+              <div className="pt-1">
+                <button
+                  type="button"
+                  onClick={() => onNavigate('visit')}
+                  className="inline-flex items-center gap-2 min-h-[44px] text-sm font-medium text-[#FBBF24] hover:text-[#FDE68A] transition-colors cursor-pointer"
+                >
+                  See First-Time Visitor Guide
+                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                </button>
+              </div>
+
+              {/* Subtle Golden Lotus Corner Ornament */}
+              <svg
+                viewBox="0 0 110 72"
+                fill="none"
+                aria-hidden="true"
+                className="pointer-events-none absolute bottom-2 right-3 w-24 h-16 text-[#D4AF37]/40"
               >
-                See First-Time Visitor Guide <ArrowRight className="w-4 h-4" />
-              </button>
+                <path
+                  d="M55 14C59 25 61 34 61 42C61 49 58 54 55 58C52 54 49 49 49 42C49 34 51 25 55 14Z"
+                  stroke="currentColor"
+                  strokeWidth="1.25"
+                />
+                <path
+                  d="M48 56C38 54 30 47 26 37C35 38 42 43 47 51"
+                  stroke="currentColor"
+                  strokeWidth="1.15"
+                  strokeLinecap="round"
+                />
+                <path
+                  d="M62 56C72 54 80 47 84 37C75 38 68 43 63 51"
+                  stroke="currentColor"
+                  strokeWidth="1.15"
+                  strokeLinecap="round"
+                />
+                <path
+                  d="M40 59C29 60 20 57 14 49C23 48 32 51 39 57"
+                  stroke="currentColor"
+                  strokeWidth="1.1"
+                  strokeLinecap="round"
+                />
+                <path
+                  d="M70 59C81 60 90 57 96 49C87 48 78 51 71 57"
+                  stroke="currentColor"
+                  strokeWidth="1.1"
+                  strokeLinecap="round"
+                />
+                <path
+                  d="M4 66C20 56 36 58 55 62C74 66 90 62 106 54"
+                  stroke="currentColor"
+                  strokeWidth="0.9"
+                  strokeOpacity="0.6"
+                  strokeLinecap="round"
+                />
+              </svg>
             </div>
-          </div>
+          </article>
 
-          {/* Right Column: Kirtan + Prasadam + Bhagavad Gita */}
-          <div className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-6">
-            {/* 2. Kirtan */}
-            <div className="rounded-2xl overflow-hidden border border-[var(--border-subtle)] bg-[var(--bg-surface)] flex flex-col">
-              <ResilientImage
-                src={TEMPLE_INFO.images.kirtan}
-                alt="Illustrative devotional kirtan instruments"
-                className="w-full h-44 object-cover shrink-0"
-              />
-              <div className="p-5 space-y-2.5 flex-1 flex flex-col justify-between">
-                <div className="space-y-1.5">
-                  <span className="text-xs font-semibold text-[var(--accent-gold)]">
-                    02 · Kirtan
-                  </span>
-                  <h3 className="font-serif text-2xl font-semibold text-[var(--text-primary)]">
-                    Congregational Mantra Meditation
-                  </h3>
-                  <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
-                    Listen or sing softly to the Hare Krishna Maha-mantra with
-                    harmonium, mridanga, and karatalas.
-                  </p>
+          {/* Right Stack: Kirtan + Prasadam (Top Row) & Bhagavad Gita (Bottom Wide Card) */}
+          <div className="lg:col-span-7 flex flex-col gap-5 sm:gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-6 flex-1">
+              {/* 02. Kirtan */}
+              <article className="group relative rounded-2xl overflow-hidden border border-[#D4AF37]/40 hover:border-[#FBBF24]/75 bg-[#0D131F] text-[#FAF7F0] flex flex-col shadow-[0_12px_32px_-14px_rgba(10,14,23,0.5)] transition-colors">
+                <div className="relative h-44 sm:h-40 xl:absolute xl:inset-y-0 xl:left-0 xl:w-[46%] xl:h-full overflow-hidden shrink-0">
+                  <ResilientImage
+                    src={TEMPLE_INFO.images.kirtan}
+                    alt="Devotional kirtan gathering with harmonium, mridanga, and karatalas"
+                    className="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-[1.03]"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-0 bg-gradient-to-t from-[#0D131F] via-[#0D131F]/40 to-transparent xl:hidden"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="hidden xl:block absolute inset-0 bg-[linear-gradient(to_right,rgba(13,19,31,0.12)_0%,rgba(13,19,31,0.85)_58%,#0D131F_92%)]"
+                  />
                 </div>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('sunday')}
-                  className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--accent-blue)] hover:text-[var(--accent-saffron)] pt-2 cursor-pointer"
-                >
-                  Explore Gatherings <ArrowRight className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            </div>
 
-            {/* 3. Prasadam */}
-            <div className="rounded-2xl overflow-hidden border border-[var(--border-subtle)] bg-[var(--bg-surface)] flex flex-col">
-              <ResilientImage
-                src={TEMPLE_INFO.images.prasadam}
-                alt="Illustrative pure vegetarian temple prasadam"
-                className="w-full h-44 object-cover shrink-0"
-              />
-              <div className="p-5 space-y-2.5 flex-1 flex flex-col justify-between">
-                <div className="space-y-1.5">
-                  <span className="text-xs font-semibold text-[var(--accent-gold)]">
-                    03 · Prasadam
-                  </span>
-                  <h3 className="font-serif text-2xl font-semibold text-[var(--text-primary)]">
-                    Sanctified Vegetarian Hospitality
-                  </h3>
-                  <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
-                    Pure vegetarian food offered first in gratitude becomes a
-                    joyful bridge of warmth and community fellowship.
-                  </p>
+                <div className="relative z-10 p-5 sm:p-6 pt-2 xl:pt-6 xl:pl-[38%] flex-1 flex flex-col justify-between gap-3">
+                  <div className="space-y-2">
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-[#D4AF37]/40 bg-[#131C2E]/90 text-xs font-medium text-[#FDE68A]">
+                      <Music className="w-3.5 h-3.5 text-[#FBBF24]" aria-hidden="true" />
+                      02 · Kirtan
+                    </span>
+                    <h3 className="font-serif text-xl sm:text-2xl font-semibold text-[#FAF7F0] leading-snug">
+                      Congregational Mantra Meditation
+                    </h3>
+                    <p className="text-xs sm:text-[13px] text-[#CFC8BC] leading-relaxed">
+                      Listen or sing softly to the Hare Krishna Maha-mantra with
+                      harmonium, mridanga, and karatalas.
+                    </p>
+                  </div>
+                  <div>
+                    <button
+                      type="button"
+                      onClick={() => onNavigate('sunday')}
+                      className="inline-flex items-center gap-1.5 min-h-[44px] text-sm font-medium text-[#FBBF24] hover:text-[#FDE68A] transition-colors cursor-pointer"
+                    >
+                      Explore Gatherings
+                      <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                    </button>
+                  </div>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('sunday')}
-                  className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--accent-blue)] hover:text-[var(--accent-saffron)] pt-2 cursor-pointer"
-                >
-                  About Sunday Feast <ArrowRight className="w-3.5 h-3.5" />
-                </button>
-              </div>
+              </article>
+
+              {/* 03. Prasadam */}
+              <article className="group relative rounded-2xl overflow-hidden border border-[#D4AF37]/40 hover:border-[#FBBF24]/75 bg-[#0D131F] text-[#FAF7F0] flex flex-col shadow-[0_12px_32px_-14px_rgba(10,14,23,0.5)] transition-colors">
+                <div className="relative h-44 sm:h-40 xl:absolute xl:inset-y-0 xl:left-0 xl:w-[46%] xl:h-full overflow-hidden shrink-0">
+                  <ResilientImage
+                    src={TEMPLE_INFO.images.prasadam}
+                    alt="Pure vegetarian temple prasadam served on a traditional plate"
+                    className="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-[1.03]"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-0 bg-gradient-to-t from-[#0D131F] via-[#0D131F]/40 to-transparent xl:hidden"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="hidden xl:block absolute inset-0 bg-[linear-gradient(to_right,rgba(13,19,31,0.12)_0%,rgba(13,19,31,0.85)_58%,#0D131F_92%)]"
+                  />
+                </div>
+
+                <div className="relative z-10 p-5 sm:p-6 pt-2 xl:pt-6 xl:pl-[38%] flex-1 flex flex-col justify-between gap-3">
+                  <div className="space-y-2">
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-[#D4AF37]/40 bg-[#131C2E]/90 text-xs font-medium text-[#FDE68A]">
+                      <Utensils className="w-3.5 h-3.5 text-[#FBBF24]" aria-hidden="true" />
+                      03 · Prasadam
+                    </span>
+                    <h3 className="font-serif text-xl sm:text-2xl font-semibold text-[#FAF7F0] leading-snug">
+                      Sanctified Vegetarian Hospitality
+                    </h3>
+                    <p className="text-xs sm:text-[13px] text-[#CFC8BC] leading-relaxed">
+                      Pure vegetarian food offered first in gratitude becomes a
+                      joyful bridge of warmth and community fellowship.
+                    </p>
+                  </div>
+                  <div>
+                    <button
+                      type="button"
+                      onClick={() => onNavigate('sunday')}
+                      className="inline-flex items-center gap-1.5 min-h-[44px] text-sm font-medium text-[#FBBF24] hover:text-[#FDE68A] transition-colors cursor-pointer"
+                    >
+                      About Sunday Feast
+                      <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                    </button>
+                  </div>
+                </div>
+              </article>
             </div>
 
-            {/* 4. Bhagavad Gita — Wide Elevated Panel with Real Gita Book Photo */}
-            <div className="sm:col-span-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/75 p-6 flex flex-col sm:flex-row items-start sm:items-center gap-5">
-              <ResilientImage
-                src={TEMPLE_INFO.gitaBookImage}
-                alt="Shrimad Bhagavad Gita Yatharoop edition with peacock feather"
-                className="w-full sm:w-32 h-36 sm:h-32 rounded-xl object-cover shrink-0"
-              />
-              <div className="space-y-2">
-                <span className="text-xs font-semibold text-[var(--accent-saffron)]">
+            {/* 04. Bhagavad Gita — Wide Knowledge Bento Card */}
+            <article className="group relative rounded-2xl overflow-hidden border border-[#D4AF37]/40 hover:border-[#FBBF24]/75 bg-[#0D131F] text-[#FAF7F0] flex flex-col shadow-[0_12px_32px_-14px_rgba(10,14,23,0.5)] transition-colors">
+              {/* Left Authentic Bhagavad Gita Yatharoop Photo */}
+              <div className="relative h-48 sm:h-auto sm:absolute sm:inset-y-0 sm:left-0 sm:w-[38%] overflow-hidden shrink-0">
+                <ResilientImage
+                  src={TEMPLE_INFO.gitaBookImage}
+                  alt="Shrimad Bhagavad Gita Yatharoop edition with peacock feather"
+                  className="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-[1.03]"
+                />
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-0 bg-gradient-to-t from-[#0D131F] via-[#0D131F]/40 to-transparent sm:hidden"
+                />
+                <div
+                  aria-hidden="true"
+                  className="hidden sm:block absolute inset-0 bg-[linear-gradient(to_right,rgba(13,19,31,0.08)_0%,rgba(13,19,31,0.84)_62%,#0D131F_94%)]"
+                />
+              </div>
+
+              {/* Subtle Warm Sunset Temple Silhouette Accent on Far Right */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none hidden sm:block absolute inset-y-0 right-0 w-1/3 overflow-hidden"
+              >
+                <ResilientImage
+                  src={TEMPLE_INFO.images.hero}
+                  alt=""
+                  className="w-full h-full object-cover object-right opacity-18"
+                />
+                <div className="absolute inset-0 bg-gradient-to-r from-[#0D131F] via-[#0D131F]/85 to-[#3D2212]/65" />
+              </div>
+
+              <div className="relative z-10 p-5 sm:p-6 md:p-7 pt-2 sm:pt-6 md:pt-7 sm:pl-[35%] space-y-2.5">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-[#D4AF37]/40 bg-[#131C2E]/90 text-xs font-medium text-[#FDE68A]">
+                  <BookOpen className="w-3.5 h-3.5 text-[#FBBF24]" aria-hidden="true" />
                   04 · Bhagavad Gita
                 </span>
-                <h3 className="font-serif text-2xl font-semibold text-[var(--text-primary)]">
+                <h3 className="font-serif text-2xl sm:text-[26px] font-semibold text-[#FAF7F0] leading-snug">
                   Timeless Wisdom for Everyday Clarity
                 </h3>
-                <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
+                <p className="text-sm text-[#CFC8BC] leading-relaxed max-w-xl">
                   Explore practical teachings on Krishna, the eternal soul,
                   karma, dharma, and bhakti-yoga written clearly for curious
                   guests.
                 </p>
-                <button
-                  type="button"
-                  onClick={() =>
-                    onNavigate('philosophy', { topicId: 'what-is-bhagavad-gita' })
-                  }
-                  className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--accent-saffron)] hover:text-[var(--accent-saffron-hover)] cursor-pointer"
-                >
-                  Open Knowledge Centre <ArrowRight className="w-4 h-4" />
-                </button>
+                <div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onNavigate('philosophy', { topicId: 'what-is-bhagavad-gita' })
+                    }
+                    className="inline-flex items-center gap-2 min-h-[44px] text-sm font-medium text-[#FBBF24] hover:text-[#FDE68A] transition-colors cursor-pointer"
+                  >
+                    Open Knowledge Centre
+                    <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                  </button>
+                </div>
               </div>
-            </div>
+            </article>
           </div>
-        </div>
-      </section>
-
-      {/* SECTION 6: UPCOMING FESTIVALS */}
-      <section className="bg-[var(--bg-elevated)]/65 border-y border-[var(--border-subtle)] py-16">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-            <div className="space-y-2">
-              <div className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.18em] font-semibold text-[var(--accent-saffron)]">
-                <Calendar className="w-4 h-4" aria-hidden="true" />
-                <span>Vaishnava Calendar</span>
-              </div>
-              <h2 className="font-serif text-3xl sm:text-4xl font-semibold text-[var(--text-primary)]">
-                Sacred Festivals Celebrated
-              </h2>
-            </div>
-            <p className="text-xs sm:text-sm text-[var(--text-secondary)] max-w-md">
-              Call{' '}
-              <a
-                href={TEMPLE_INFO.phoneHref}
-                className="font-medium text-[var(--accent-blue)] hover:underline tabular-nums"
-              >
-                {TEMPLE_INFO.phoneDisplay}
-              </a>{' '}
-              for local festival timings prior to each lunar date.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
-            {FESTIVALS_CALENDAR.map((fest) => (
-              <article
-                key={fest.id}
-                className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 space-y-3"
-              >
-                <p className="text-xs font-semibold text-[var(--accent-saffron)]">
-                  {fest.season}
-                </p>
-                <h3 className="font-serif text-2xl font-semibold text-[var(--text-primary)]">
-                  {fest.name}
-                </h3>
-                <p className="text-xs font-medium text-[var(--accent-gold)]">
-                  {fest.lunarTiming} · {fest.observance}
-                </p>
-                <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
-                  {fest.description}
-                </p>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* SECTION 7: BHAGAVAD GITA WISDOM + SHORT CHAITANYA BHAGAVATA */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-        <div className="lg:col-span-7 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-7 sm:p-10 flex flex-col justify-between space-y-6">
-          <div className="space-y-4">
-            <div className="flex items-center justify-between gap-4">
-              <span className="text-xs uppercase tracking-[0.18em] font-semibold text-[var(--accent-saffron)]">
-                {featuredVerse.chapterVerse}
-              </span>
-              <span className="text-xs font-medium text-[var(--accent-gold)]">
-                {featuredVerse.theme}
-              </span>
-            </div>
-
-            <blockquote className="font-devanagari text-xl sm:text-2xl text-[var(--text-primary)] leading-relaxed whitespace-pre-line">
-              {featuredVerse.sanskrit}
-            </blockquote>
-
-            <p className="text-xs sm:text-sm italic text-[var(--text-secondary)] whitespace-pre-line">
-              {featuredVerse.transliteration}
-            </p>
-
-            <div className="space-y-2.5 pt-1">
-              <p className="font-serif text-xl sm:text-2xl text-[var(--text-primary)] leading-snug">
-                “{featuredVerse.englishTranslation}”
-              </p>
-              <p className="font-devanagari text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed border-l-2 border-[var(--accent-gold)]/60 pl-3">
-                {featuredVerse.marathiTranslation}
-              </p>
-            </div>
-
-            <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
-              {featuredVerse.reflection}
-            </p>
-          </div>
-
-          <div>
-            <button
-              type="button"
-              onClick={() => onNavigate('philosophy')}
-              className="inline-flex items-center gap-2 h-11 px-6 rounded-full bg-[var(--accent-blue)] hover:bg-[var(--accent-blue-hover)] text-white text-sm font-medium transition-colors cursor-pointer"
-            >
-              <BookOpen className="w-4 h-4" />
-              Explore Philosophy
-            </button>
-          </div>
-        </div>
-
-        <div className="lg:col-span-5 rounded-2xl border border-[var(--accent-gold)]/40 bg-[var(--bg-elevated)]/70 p-7 sm:p-10 flex flex-col justify-between space-y-5">
-          <div className="space-y-3">
-            <div className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.18em] font-semibold text-[var(--accent-maroon)]">
-              <Sparkles className="w-4 h-4" aria-hidden="true" />
-              <span>{KONKAN_VERSE.source}</span>
-            </div>
-            <p className="font-devanagari text-2xl sm:text-3xl text-[var(--text-primary)] leading-relaxed">
-              {KONKAN_VERSE.devanagari}
-            </p>
-            <p className="text-xs italic text-[var(--text-secondary)]">
-              {KONKAN_VERSE.translit}
-            </p>
-            <p className="text-sm sm:text-base text-[var(--text-primary)] leading-relaxed">
-              {KONKAN_VERSE.shortMeaning}
-            </p>
-          </div>
-          <p className="text-xs font-medium text-[var(--text-secondary)] border-t border-[var(--border-subtle)] pt-4">
-            {KONKAN_VERSE.attribution}
-          </p>
         </div>
       </section>
 
@@ -594,7 +726,7 @@ export function HomeView({ onNavigate, onOpenContactModal }: HomeViewProps) {
               <div className="overflow-hidden h-52">
                 <ResilientImage
                   src={item.image}
-                  alt={item.imageAlt}
+                  alt={t(item.imageAlt, lang)}
                   className={`w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03] ${
                     item.isAuthenticPhoto ? 'object-top' : 'object-center'
                   }`}
@@ -602,13 +734,13 @@ export function HomeView({ onNavigate, onOpenContactModal }: HomeViewProps) {
               </div>
               <div className="p-4 space-y-1.5">
                 <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--accent-gold)]">
-                  {item.categoryLabel}
+                  {t(item.categoryLabel, lang)}
                 </p>
                 <h3 className="font-serif text-lg font-semibold text-[var(--text-primary)] line-clamp-1">
-                  {item.title}
+                  {t(item.title, lang)}
                 </h3>
                 <p className="text-xs text-[var(--text-secondary)] line-clamp-2">
-                  {item.caption}
+                  {t(item.caption, lang)}
                 </p>
               </div>
             </button>
@@ -618,8 +750,8 @@ export function HomeView({ onNavigate, onOpenContactModal }: HomeViewProps) {
 
       {/* SECTION 9: VISIT KANKAVLI */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/70 p-7 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          <div className="lg:col-span-7 space-y-4">
+        <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/70 p-6 sm:p-8 lg:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div className="lg:col-span-5 space-y-5">
             <div className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.18em] font-semibold text-[var(--accent-blue)]">
               <Compass className="w-4 h-4" aria-hidden="true" />
               <span>Visit Kankavli</span>
@@ -627,24 +759,24 @@ export function HomeView({ onNavigate, onOpenContactModal }: HomeViewProps) {
             <h2 className="font-serif text-3xl sm:text-4xl font-semibold text-[var(--text-primary)]">
               Find Us in Bandhkarwadi, Sindhudurg
             </h2>
-            <div className="space-y-2 text-sm sm:text-base text-[var(--text-primary)]">
+            <div className="space-y-3 text-sm sm:text-base text-[var(--text-primary)]">
               <div className="flex items-start gap-3">
                 <MapPin
                   className="w-5 h-5 text-[var(--accent-saffron)] shrink-0 mt-0.5"
                   aria-hidden="true"
                 />
-                <div>
-                  <p className="font-medium">{TEMPLE_INFO.addressLine1}</p>
+                <div className="space-y-1">
+                  <p className="font-medium">{t(TEMPLE_INFO.addressLine1, lang)}</p>
                   <p className="text-[var(--text-secondary)]">
-                    {TEMPLE_INFO.addressLine2}, {TEMPLE_INFO.statePin}
+                    {t(TEMPLE_INFO.addressLine2, lang)}, {t(TEMPLE_INFO.statePin, lang)}
                   </p>
-                  <p className="text-xs text-[var(--text-secondary)] mt-1 tabular-nums">
-                    Morning {TEMPLE_INFO.morningHours} · Evening{' '}
-                    {TEMPLE_INFO.eveningHours}
+                  <p className="text-xs text-[var(--text-secondary)] tabular-nums">
+                    Morning {t(TEMPLE_INFO.morningHours, lang)} · Evening{' '}
+                    {t(TEMPLE_INFO.eveningHours, lang)}
                   </p>
                 </div>
               </div>
-              <div className="flex items-center gap-3 pt-1">
+              <div className="flex items-center gap-2.5 pt-0.5">
                 <Phone
                   className="w-4 h-4 text-[var(--accent-blue)] shrink-0"
                   aria-hidden="true"
@@ -657,24 +789,116 @@ export function HomeView({ onNavigate, onOpenContactModal }: HomeViewProps) {
                 </a>
               </div>
             </div>
+
+            <div className="flex flex-wrap gap-2.5 pt-1">
+              <a
+                href={mapsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 min-h-[44px] px-5 rounded-full bg-[var(--accent-blue)] hover:bg-[var(--accent-blue-hover)] text-white text-sm font-medium transition-colors"
+              >
+                Open in Google Maps <ArrowRight className="w-4 h-4" />
+              </a>
+              <button
+                type="button"
+                onClick={() => {
+                  const fullAddr = `${TEMPLE_INFO.addressLine1.en}, ${TEMPLE_INFO.addressLine2.en}, ${TEMPLE_INFO.statePin.en}`;
+                  navigator.clipboard?.writeText(fullAddr).then(() => {
+                    setCopiedAddress(true);
+                    window.setTimeout(() => setCopiedAddress(false), 2200);
+                  });
+                }}
+                className="inline-flex items-center gap-2 min-h-[44px] px-4 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--accent-gold)] text-sm font-medium text-[var(--text-primary)] transition-colors cursor-pointer"
+              >
+                {copiedAddress ? (
+                  <>
+                    <Check className="w-4 h-4 text-[var(--status-success)]" aria-hidden="true" />
+                    <span>{lang === 'mr' ? 'पत्ता कॉपी झाला' : 'Copied'}</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="w-4 h-4 text-[var(--accent-gold)]" aria-hidden="true" />
+                    <span>{lang === 'mr' ? 'पत्ता कॉपी करा' : 'Copy Address'}</span>
+                  </>
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigate('visit')}
+                className="inline-flex items-center gap-2 min-h-[44px] px-4 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--accent-saffron)] text-sm font-medium text-[var(--text-primary)] transition-colors cursor-pointer"
+              >
+                Visitor &amp; Travel Guide
+              </button>
+            </div>
           </div>
 
-          <div className="lg:col-span-5 flex flex-wrap lg:justify-end gap-3">
-            <a
-              href={mapsUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 h-11 px-5 rounded-full bg-[var(--accent-blue)] hover:bg-[var(--accent-blue-hover)] text-white text-sm font-medium transition-colors"
-            >
-              Open in Google Maps <ArrowRight className="w-4 h-4" />
-            </a>
-            <button
-              type="button"
-              onClick={() => onNavigate('visit')}
-              className="inline-flex items-center gap-2 h-11 px-5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--accent-saffron)] text-sm font-medium text-[var(--text-primary)] transition-colors cursor-pointer"
-            >
-              Visitor &amp; Travel Guide
-            </button>
+          {/* Architectural Interactive Map Frame */}
+          <div className="lg:col-span-7">
+            <div className="rounded-2xl overflow-hidden border border-[#D4AF37]/40 bg-[var(--bg-surface)] shadow-[0_14px_34px_-16px_rgba(10,14,23,0.45)]">
+              {/* Top Orientation Strip */}
+              <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)]/60">
+                <div className="flex items-center gap-2 min-w-0">
+                  <MapPin
+                    className="w-4 h-4 text-[var(--accent-saffron)] shrink-0"
+                    aria-hidden="true"
+                  />
+                  <span className="text-xs sm:text-sm font-medium text-[var(--text-primary)] truncate">
+                    Bandhkarwadi, Kankavli · 416602
+                  </span>
+                </div>
+                <a
+                  href={mapsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-blue)] hover:text-[var(--accent-saffron)] whitespace-nowrap shrink-0"
+                >
+                  <span>{lang === 'mr' ? 'दिशा पहा' : 'Directions'}</span>
+                  <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                </a>
+              </div>
+
+              {/* Interactive OpenStreetMap Canvas */}
+              <div className="relative h-64 sm:h-72 lg:h-[300px] bg-[var(--bg-elevated)]">
+                <iframe
+                  title={
+                    lang === 'mr'
+                      ? 'इस्कॉन कणकवली — कणकवली शहर नकाशा'
+                      : 'ISKCON Kankavli — Interactive Kankavli map'
+                  }
+                  src={TEMPLE_INFO.osmEmbedUrl}
+                  loading="lazy"
+                  className="w-full h-full border-0 dark:brightness-[0.86] dark:contrast-[1.06]"
+                />
+              </div>
+
+              {/* Arrival Landmarks Strip */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[var(--border-subtle)] border-t border-[var(--border-subtle)] text-xs">
+                <div className="px-4 py-2.5">
+                  <p className="font-semibold text-[var(--text-primary)]">
+                    {lang === 'mr' ? 'जवळची खूण' : 'Landmark'}
+                  </p>
+                  <p className="text-[var(--text-secondary)]">
+                    {lang === 'mr' ? 'शाळा क्र. २ जवळ' : 'Near School No. 2'}
+                  </p>
+                </div>
+                <div className="px-4 py-2.5">
+                  <p className="font-semibold text-[var(--text-primary)]">
+                    {lang === 'mr' ? 'रेल्वे मार्ग' : 'Rail Station'}
+                  </p>
+                  <p className="text-[var(--text-secondary)]">
+                    {lang === 'mr' ? 'कणकवली (KKW) · रिक्षा' : 'Kankavli (KKW) · Auto'}
+                  </p>
+                </div>
+                <div className="px-4 py-2.5">
+                  <p className="font-semibold text-[var(--text-primary)]">
+                    {lang === 'mr' ? 'महामार्ग' : 'Highway'}
+                  </p>
+                  <p className="text-[var(--text-secondary)]">
+                    {lang === 'mr' ? 'मुंबई-गोवा NH 66' : 'Mumbai–Goa NH 66'}
+                  </p>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </section>
