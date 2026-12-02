@@ -1,18 +1,22 @@
 import {
-  lazy,
-  Suspense,
   useCallback,
   useEffect,
   useRef,
   useState,
 } from 'react';
-import { motion, MotionConfig } from 'motion/react';
+import { MotionConfig } from 'motion/react';
 import { MessageCircle } from 'lucide-react';
+import { AboutView } from './components/AboutView';
 import { ContactFooter } from './components/ContactFooter';
 import { ContactModal } from './components/ContactModal';
+import { DonateView } from './components/DonateView';
 import { HomeView } from './components/HomeView';
+import { MediaView } from './components/MediaView';
 import { MobileActionBar } from './components/MobileActionBar';
+import { PhilosophyView } from './components/PhilosophyView';
+import { SundayFeastView } from './components/SundayFeastView';
 import { TempleHeader } from './components/TempleHeader';
+import { VisitUsView } from './components/VisitUsView';
 import {
   PAGE_LABELS,
   PHILOSOPHY_TOPICS,
@@ -22,29 +26,6 @@ import {
   type Language,
   type PageId,
 } from './data/templeData';
-
-const AboutView = lazy(() =>
-  import('./components/AboutView').then((m) => ({ default: m.AboutView })),
-);
-const VisitUsView = lazy(() =>
-  import('./components/VisitUsView').then((m) => ({ default: m.VisitUsView })),
-);
-const SundayFeastView = lazy(() =>
-  import('./components/SundayFeastView').then((m) => ({
-    default: m.SundayFeastView,
-  })),
-);
-const PhilosophyView = lazy(() =>
-  import('./components/PhilosophyView').then((m) => ({
-    default: m.PhilosophyView,
-  })),
-);
-const MediaView = lazy(() =>
-  import('./components/MediaView').then((m) => ({ default: m.MediaView })),
-);
-const DonateView = lazy(() =>
-  import('./components/DonateView').then((m) => ({ default: m.DonateView })),
-);
 
 const THEME_STORAGE_KEY = 'iskcon_kankavli_theme';
 const LANG_STORAGE_KEY = 'iskcon_kankavli_lang';
@@ -106,6 +87,7 @@ export function App() {
     }
   });
   const [contactModalOpen, setContactModalOpen] = useState(false);
+  const [gmpQuotaExceeded, setGmpQuotaExceeded] = useState(false);
 
   const mainRef = useRef<HTMLElement>(null);
   const isFirstMount = useRef(true);
@@ -130,6 +112,14 @@ export function App() {
     window.addEventListener('hashchange', syncStateFromHash);
     return () => window.removeEventListener('hashchange', syncStateFromHash);
   }, [syncStateFromHash]);
+
+  useEffect(() => {
+    const handleQuotaExceeded = () => setGmpQuotaExceeded(true);
+    window.addEventListener('gmp-quota-exceeded', handleQuotaExceeded);
+    return () => {
+      window.removeEventListener('gmp-quota-exceeded', handleQuotaExceeded);
+    };
+  }, []);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -192,7 +182,7 @@ export function App() {
       if (window.location.hash !== nextHash) {
         window.history.pushState(null, '', nextHash);
       }
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: 'auto' });
     },
     [selectedTopicId],
   );
@@ -220,7 +210,24 @@ export function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen flex flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)] selection:bg-[var(--accent-saffron)]/20">
+      <div className="min-h-screen flex flex-col overflow-x-clip bg-[var(--bg-canvas)] text-[var(--text-primary)] selection:bg-[var(--accent-saffron)]/20">
+        {gmpQuotaExceeded && (
+          <div className="bg-amber-50 border-b border-amber-200 text-amber-900 px-4 py-2.5 text-xs md:text-sm text-center sticky top-0 z-50 shadow-sm">
+            <span>
+              Google Maps Platform quota reached. If you are the app owner, visit{' '}
+              <a
+                href="https://developers.google.com/maps/ai/ai-studio?utm_campaign=gmp_mcp_codeassist_v1_aistudio#quota_exceeded_errors"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline font-semibold text-amber-950 hover:text-amber-800"
+              >
+                maps developer site
+              </a>{' '}
+              for instructions to update your account.
+            </span>
+          </div>
+        )}
+
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2.5 focus:rounded-full focus:bg-[var(--accent-blue)] focus:text-white focus:text-sm focus:font-semibold"
@@ -248,53 +255,40 @@ export function App() {
           tabIndex={-1}
           className="flex-1 outline-none"
         >
-          <motion.div
-            key={activePage}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.18, ease: 'easeOut' }}
-          >
-            {activePage === 'home' && (
-              <HomeView
-                lang={lang}
-                onNavigate={handleNavigate}
-                onOpenContactModal={() => setContactModalOpen(true)}
-              />
-            )}
-            <Suspense
-              fallback={
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 text-sm text-[var(--text-secondary)]">
-                  {lang === 'mr' ? 'माहिती लोड होत आहे...' : 'Loading page...'}
-                </div>
-              }
-            >
-              {activePage === 'about' && (
-                <AboutView lang={lang} onNavigate={handleNavigate} />
-              )}
-              {activePage === 'visit' && (
-                <VisitUsView
-                  lang={lang}
-                  onOpenContactModal={() => setContactModalOpen(true)}
-                />
-              )}
-              {activePage === 'sunday' && <SundayFeastView lang={lang} />}
-              {activePage === 'philosophy' && (
-                <PhilosophyView
-                  lang={lang}
-                  selectedTopicId={selectedTopicId}
-                  onSelectTopic={handleSelectTopic}
-                />
-              )}
-              {activePage === 'media' && (
-                <MediaView
-                  lang={lang}
-                  initialItemId={selectedMediaId}
-                  onSelectItem={handleSelectMediaItem}
-                />
-              )}
-              {activePage === 'donate' && <DonateView lang={lang} />}
-            </Suspense>
-          </motion.div>
+          {activePage === 'home' && (
+            <HomeView
+              lang={lang}
+              isDark={isDark}
+              onNavigate={handleNavigate}
+              onOpenContactModal={() => setContactModalOpen(true)}
+            />
+          )}
+          {activePage === 'about' && (
+            <AboutView lang={lang} onNavigate={handleNavigate} />
+          )}
+          {activePage === 'visit' && (
+            <VisitUsView
+              lang={lang}
+              isDark={isDark}
+              onOpenContactModal={() => setContactModalOpen(true)}
+            />
+          )}
+          {activePage === 'sunday' && <SundayFeastView lang={lang} />}
+          {activePage === 'philosophy' && (
+            <PhilosophyView
+              lang={lang}
+              selectedTopicId={selectedTopicId}
+              onSelectTopic={handleSelectTopic}
+            />
+          )}
+          {activePage === 'media' && (
+            <MediaView
+              lang={lang}
+              initialItemId={selectedMediaId}
+              onSelectItem={handleSelectMediaItem}
+            />
+          )}
+          {activePage === 'donate' && <DonateView lang={lang} />}
         </main>
 
         <ContactFooter
@@ -325,11 +319,13 @@ export function App() {
           <span>{lang === 'mr' ? 'व्हॉट्सॲप संपर्क' : 'WhatsApp'}</span>
         </a>
 
-        <ContactModal
-          lang={lang}
-          isOpen={contactModalOpen}
-          onClose={() => setContactModalOpen(false)}
-        />
+        {contactModalOpen && (
+          <ContactModal
+            lang={lang}
+            isOpen={contactModalOpen}
+            onClose={() => setContactModalOpen(false)}
+          />
+        )}
       </div>
     </MotionConfig>
   );

@@ -83,13 +83,13 @@ function SacredScrollShowcase({
 
 export function AboutView({ lang, onNavigate }: AboutViewProps) {
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-16">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-16 space-y-10 sm:space-y-16">
       {/* Page Header */}
-      <header className="max-w-3xl space-y-4">
+      <header className="max-w-3xl space-y-3 sm:space-y-4">
         <p className="text-xs uppercase tracking-[0.2em] font-semibold text-[var(--accent-saffron-text)]">
           {lang === 'mr' ? 'इस्कॉन कणकवलीविषयी' : 'About ISKCON Kankavli'}
         </p>
-        <h1 className="font-serif text-4xl sm:text-5xl font-semibold text-[var(--text-primary)] leading-tight">
+        <h1 className="font-serif text-3xl sm:text-5xl font-semibold text-[var(--text-primary)] leading-tight">
           {lang === 'mr'
             ? 'सिंधुदुर्गातील कृष्णभक्तीचे शांत प्रवेशद्वार'
             : 'A Peaceful Doorway into Krishna Consciousness in Sindhudurg'}
@@ -104,9 +104,9 @@ export function AboutView({ lang, onNavigate }: AboutViewProps) {
       <SacredOrnament />
 
       {/* Editorial Feature + Authentic Portrait */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 items-start">
         <div className="lg:col-span-5 space-y-4 lg:sticky lg:top-24">
-          <figure className="rounded-2xl overflow-hidden border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+          <figure className="rounded-2xl overflow-hidden border border-[var(--border-subtle)] bg-[var(--bg-surface)] max-w-sm mx-auto lg:max-w-none">
             <div className="aspect-[710/820] overflow-hidden bg-[var(--bg-elevated)]">
               <ResilientImage
                 src={TEMPLE_INFO.prabhupadaImage}
@@ -116,8 +116,8 @@ export function AboutView({ lang, onNavigate }: AboutViewProps) {
                 className="w-full h-full object-cover object-top"
               />
             </div>
-            <figcaption className="p-6 space-y-2">
-              <p className="font-serif text-2xl font-semibold text-[var(--text-primary)]">
+            <figcaption className="p-5 sm:p-6 space-y-2">
+              <p className="font-serif text-xl sm:text-2xl font-semibold text-[var(--text-primary)]">
                 {t(TEMPLE_INFO.founder, lang)}
               </p>
               <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
@@ -134,7 +134,7 @@ export function AboutView({ lang, onNavigate }: AboutViewProps) {
           </figure>
         </div>
 
-        <div className="lg:col-span-7 space-y-7">
+        <div className="lg:col-span-7 space-y-5 sm:space-y-7">
           {ABOUT_SECTIONS.map((section, idx) => {
             const isHistory = section.id === 'history-of-iskcon';
             const isTradition = section.id === 'gaudiya-vaishnava';
@@ -149,7 +149,7 @@ export function AboutView({ lang, onNavigate }: AboutViewProps) {
                   duration: 0.55,
                   ease: [0.16, 1, 0.3, 1],
                 }}
-                className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 sm:p-8 space-y-5"
+                className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-8 space-y-4 sm:space-y-5"
               >
                 <div className="space-y-3">
                   <span className="tabular-nums text-xs font-semibold text-[var(--accent-gold-text)]">
@@ -173,7 +173,7 @@ export function AboutView({ lang, onNavigate }: AboutViewProps) {
                 {/* History of ISKCON — Scroll-linked Nagar Sankirtan Artwork */}
                 {isHistory && (
                   <SacredScrollShowcase
-                    src="/assets/aistudio/image_e291ea03.png"
+                    src="/assets/aistudio/image_e291ea03.webp"
                     alt={
                       lang === 'mr'
                         ? 'श्रीचैतन्य महाप्रभू व पंचतत्त्व नगर संकीर्तन'
@@ -198,7 +198,7 @@ export function AboutView({ lang, onNavigate }: AboutViewProps) {
                 {isTradition && (
                   <div className="pt-1">
                     <SacredScrollShowcase
-                      src="/assets/aistudio/image_1190c878.png"
+                      src="/assets/aistudio/image_1190c878.webp"
                       alt={
                         lang === 'mr'
                           ? 'कमळाच्या आसनावर विराजमान श्री श्री पंचतत्त्व'
@@ -226,22 +226,22 @@ export function AboutView({ lang, onNavigate }: AboutViewProps) {
       </section>
 
       {/* Core Practice Pillars */}
-      <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/65 p-7 sm:p-10 space-y-8">
+      <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/65 p-5 sm:p-10 space-y-6 sm:space-y-8">
         <div className="max-w-2xl space-y-2">
-          <h2 className="font-serif text-3xl font-semibold text-[var(--text-primary)]">
+          <h2 className="font-serif text-2xl sm:text-3xl font-semibold text-[var(--text-primary)]">
             {lang === 'mr'
               ? 'दैनंदिन जीवनात भक्ती कशी जोडली जाते'
               : 'How Bhakti Connects to Everyday Life'}
           </h2>
-          <p className="text-base text-[var(--text-secondary)]">
+          <p className="text-sm sm:text-base text-[var(--text-secondary)]">
             {lang === 'mr'
               ? 'सकाळच्या शांत दर्शनापासून रविवारच्या सत्संगापर्यंत, तीन सोपे आधार मनाला स्थैर्य देतात.'
               : 'Whether you spend ten minutes in morning prayer or join a Sunday gathering, three gentle practices nourish inner steadiness.'}
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-6 space-y-2.5">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
+          <div className="rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[var(--accent-gold)]/55 transition-colors p-5 sm:p-6 space-y-2">
             <Sparkles
               className="w-5 h-5 text-[var(--accent-saffron-text)]"
               aria-hidden="true"
@@ -256,7 +256,7 @@ export function AboutView({ lang, onNavigate }: AboutViewProps) {
             </p>
           </div>
 
-          <div className="rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-6 space-y-2.5">
+          <div className="rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[var(--accent-gold)]/55 transition-colors p-5 sm:p-6 space-y-2">
             <BookOpen
               className="w-5 h-5 text-[var(--accent-blue-text)]"
               aria-hidden="true"
@@ -271,7 +271,7 @@ export function AboutView({ lang, onNavigate }: AboutViewProps) {
             </p>
           </div>
 
-          <div className="rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-6 space-y-2.5">
+          <div className="rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[var(--accent-gold)]/55 transition-colors p-5 sm:p-6 space-y-2">
             <Heart
               className="w-5 h-5 text-[var(--accent-maroon-text)]"
               aria-hidden="true"
@@ -287,11 +287,11 @@ export function AboutView({ lang, onNavigate }: AboutViewProps) {
           </div>
         </div>
 
-        <div className="flex flex-wrap gap-3 pt-2">
+        <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3 pt-2">
           <button
             type="button"
             onClick={() => onNavigate('visit')}
-            className="inline-flex items-center gap-2 min-h-[44px] px-6 rounded-full bg-[var(--accent-saffron-btn)] hover:bg-[var(--accent-saffron-btn-hover)] text-white text-sm font-semibold transition-colors cursor-pointer"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 min-h-[44px] px-6 rounded-full bg-[var(--accent-saffron-btn)] hover:bg-[var(--accent-saffron-btn-hover)] text-white text-sm font-semibold transition-colors cursor-pointer"
           >
             {lang === 'mr'
               ? 'बांधकरवाडी भेटीचे नियोजन करा'
@@ -301,7 +301,7 @@ export function AboutView({ lang, onNavigate }: AboutViewProps) {
           <button
             type="button"
             onClick={() => onNavigate('philosophy')}
-            className="inline-flex items-center gap-2 min-h-[44px] px-6 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--accent-gold)] text-sm font-semibold text-[var(--text-primary)] transition-colors cursor-pointer"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 min-h-[44px] px-6 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--accent-gold)] text-sm font-semibold text-[var(--text-primary)] transition-colors cursor-pointer"
           >
             {lang === 'mr'
               ? 'गीता ज्ञान केंद्र पहा'

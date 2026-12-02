@@ -1,5 +1,4 @@
 import footerPanoramaImg from '../assets/images/footer_sanctuary_panorama_1795869122114.jpg';
-import gitaScriptureImg from '../assets/images/gita_scripture_lamp_1795201220801.webp';
 import heroSanctuaryImg from '../assets/images/hero_temple_sanctuary_1795201220098.webp';
 import kirtanSatsangImg from '../assets/images/kirtan_satsang_1795201220647.webp';
 import prasadamAnnadaanImg from '../assets/images/prasadam_annadaan_1795201220424.webp';
@@ -114,9 +113,14 @@ export const TEMPLE_INFO = {
   whatsappHref: 'https://wa.me/919665641509',
   mapsUrl:
     'https://www.google.com/maps/search/?api=1&query=ISKCON+Kankavli+Bandhkarwadi+Sindhudurg+416602',
-  // TODO(content): Replace town-center fallback coordinates with exact Bandhkarwadi temple GPS pin once verified
-  osmEmbedUrl:
-    'https://www.openstreetmap.org/export/embed.html?bbox=73.685%2C16.248%2C73.725%2C16.282&layer=mapnik&marker=16.265%2C73.705',
+  coordinates: {
+    lat: 16.265,
+    lng: 73.705,
+  },
+  youtubeUrl: 'https://www.youtube.com/@ISKCONKankavli',
+  instagramUrl: 'https://www.instagram.com/iskcon_kankavli_kudal/?hl=en',
+  justdialUrl:
+    'https://www.justdial.com/Sindhudurg/Iskcon-Kankavli-Bandhkarwadi/9999P2362-2362-240118104548-A2E4_BZDET',
   morningHours: {
     en: '6:00 AM – 9:00 AM',
     mr: 'सकाळी ६:०० – ९:००',
@@ -125,28 +129,21 @@ export const TEMPLE_INFO = {
     en: '6:00 PM – 9:00 PM',
     mr: 'सायंकाळी ६:०० – ९:००',
   },
-  // TODO(content): Confirm exact weekly Sunday Feast start and end timings with Bandhkarwadi temple desk
-  sundayFeastTiming: null as LocalizedText | null,
   // TODO(content): Add verified official temple UPI ID (e.g. "iskconkankavli@...") to render instant UPI QR & copy flow
   upiId: null as string | null,
-  // TODO(content): Add official temple email address once confirmed
-  officialEmail: null as string | null,
   hoursDisclaimer: {
     en: 'General daily darshan hours. Timings may vary on Ekadashi, festivals, or weekly satsang evenings; call +91 96656 41509 to confirm.',
     mr: 'हे नेहमीचे दैनंदिन दर्शन वेळापत्रक आहे. एकादशी, उत्सव किंवा साप्ताहिक सत्संगाच्या दिवशी वेळ बदलू शकते; कृपया +91 96656 41509 वर संपर्क साधून खात्री करा.',
   },
-  logoImage: '/assets/aistudio/image_4fc19936.png',
-  logoWidth: 1024,
-  logoHeight: 1024,
+  logoImage: '/assets/aistudio/image_4fc19936.webp',
+  logoWidth: 256,
+  logoHeight: 256,
   prabhupadaImage: '/assets/aistudio/image_72a17597.webp',
   prabhupadaWidth: 710,
   prabhupadaHeight: 920,
   altarImage: '/assets/aistudio/image_46807067.webp',
   altarWidth: 551,
   altarHeight: 726,
-  krishnaArtImage: '/assets/aistudio/image_210a6446.webp',
-  krishnaArtWidth: 343,
-  krishnaArtHeight: 583,
   gitaBookImage: '/assets/aistudio/image_9c753726.webp',
   gitaBookWidth: 415,
   gitaBookHeight: 739,
@@ -160,9 +157,6 @@ export const TEMPLE_INFO = {
     prasadam: prasadamAnnadaanImg,
     prasadamWidth: 1200,
     prasadamHeight: 896,
-    scripture: gitaScriptureImg,
-    scriptureWidth: 896,
-    scriptureHeight: 1200,
     footerPanorama: footerPanoramaImg,
   },
 };
@@ -192,26 +186,7 @@ export const UI_COPY = {
     directions: { en: 'Directions', mr: 'मार्ग' },
   },
   home: {
-    tagline: {
-      en: 'Come As You Are.',
-      mr: 'जसे आहात तसे या.',
-    },
-    heroSubline: {
-      en: 'Experience Peace. Discover Krishna.',
-      mr: 'मनःशांती अनुभवा. श्रीकृष्णांना जाणून घ्या.',
-    },
-    heroBody: {
-      en: 'A serene neighborhood sanctuary in Bandhkarwadi, Kankavli for morning and evening darshan, Hare Krishna kirtan, Bhagavad Gita study, and pure vegetarian prasadam.',
-      mr: 'बांधकरवाडी, कणकवली येथील शांत मंदिर परिसरात दैनंदिन दर्शन, हरे कृष्ण कीर्तन, भगवद्गीता अभ्यास आणि शुद्ध शाकाहारी प्रसादाचा आनंद घ्या.',
-    },
-    ctaVisit: { en: 'Plan Your Visit', mr: 'भेटीचे नियोजन करा' },
-    ctaEvents: { en: 'Upcoming Events', mr: 'आगामी उत्सव' },
-    altarCaption: {
-      en: 'Sri Sri Jagannath, Baladeva, Subhadra & Sri Sri Gaura Nitai — ISKCON Kankavli',
-      mr: 'श्री श्री जगन्नाथ, बलदेव, सुभद्रा व श्री श्री गौर निताई — इस्कॉन कणकवली',
-    },
     openNow: { en: 'Open for Darshan', mr: 'सध्या दर्शन सुरू आहे' },
-    betweenSessions: { en: 'Sanctuary Hours', mr: 'दर्शन वेळा' },
     morningOpenNote: {
       en: 'Morning darshan open until 9:00 AM',
       mr: 'सकाळचे दर्शन ९:०० वाजेपर्यंत सुरू आहे',
@@ -227,73 +202,6 @@ export const UI_COPY = {
     nextEveningNote: {
       en: 'Next darshan at 6:00 PM',
       mr: 'पुढील दर्शन सायंकाळी ६:०० वाजता',
-    },
-    morningLabel: { en: 'Morning Darshan', mr: 'सकाळचे दर्शन' },
-    eveningLabel: { en: 'Evening Darshan', mr: 'सायंकाळचे दर्शन' },
-    morningSub: {
-      en: 'Quiet prayer & altar darshan',
-      mr: 'शांत प्रार्थना व मंगल दर्शन',
-    },
-    eveningSub: {
-      en: 'Evening arati & kirtan',
-      mr: 'सायंकाळची आरती व कीर्तन',
-    },
-    visitGuideBtn: { en: 'Visit Guide', mr: 'भेट मार्गदर्शक' },
-    festivalsEyebrow: { en: 'Events & Festivals', mr: 'सण व उत्सव' },
-    festivalsTitle: {
-      en: 'Sacred Vaishnava Gatherings',
-      mr: 'वार्षिक वैष्णव उत्सव आणि सत्संग',
-    },
-    festivalsNote: {
-      en: 'Call ahead for local festival schedules prior to each lunar date.',
-      mr: 'प्रत्येक तिथीपूर्वी स्थानिक कार्यक्रमाची वेळ जाणून घेण्यासाठी कृपया फोन करा.',
-    },
-    sundayFeastCta: {
-      en: 'Explore Weekly Gatherings & Volunteer',
-      mr: 'साप्ताहिक सत्संग व सेवा पहा',
-    },
-    sevaEyebrow: { en: 'Seva & Offerings', mr: 'सेवा आणि समर्पण' },
-    sevaTitle: {
-      en: 'Support Daily Arati, Prasadam & Gita Outreach',
-      mr: 'दैनिक आरती, प्रसाद व गीता प्रसारात सहभागी व्हा',
-    },
-    sevaBody: {
-      en: 'Offer toward Sunday prasadam, temple flowers and lamps, or Bhagavad Gita distribution. Contributions are coordinated transparently with the Bandhkarwadi temple desk.',
-      mr: 'रविवारचा महाप्रसाद, मंदिरातील फुले-दीप सेवा किंवा श्रीमद्भगवद्गीता वितरणासाठी आपले योगदान बांधकरवाडी मंदिर कार्यालयामार्फत पारदर्शकपणे स्वीकारले जाते.',
-    },
-    sevaCta: { en: 'Explore Seva & Donate', mr: 'सेवा आणि देणगी पहा' },
-    gitaEyebrow: { en: 'Bhagavad Gita Wisdom', mr: 'श्रीमद्भगवद्गीता चिंतन' },
-    explorePhilosophy: { en: 'Open Knowledge Centre', mr: 'ज्ञान केंद्र पहा' },
-    galleryEyebrow: { en: 'Gallery', mr: 'भक्ती गॅलरी' },
-    galleryTitle: {
-      en: 'Darshan, Lineage & Sanctuary Life',
-      mr: 'दर्शन, परंपरा आणि मंदिर जीवन',
-    },
-    openFullGallery: { en: 'Open Full Gallery', mr: 'पूर्ण गॅलरी पहा' },
-    guideEyebrow: { en: 'First-Time Visitor Guide', mr: 'प्रथम येणाऱ्यांसाठी मार्गदर्शक' },
-    guideTitle: {
-      en: 'Simple Etiquette for a Peaceful Visit',
-      mr: 'शांत दर्शनासाठी साधे नियम व मार्गदर्शन',
-    },
-    guideSubtitle: {
-      en: 'No prior registration or special attire is required—every guest is welcomed like family.',
-      mr: 'कोणत्याही पूर्वनोंदणीची किंवा विशेष वेशभूषेची गरज नाही—प्रत्येक पाहुण्याचे कुटुंबाप्रमाणे स्वागत आहे.',
-    },
-    visitEyebrow: { en: 'Visit & Contact', mr: 'भेट आणि संपर्क' },
-    visitTitle: {
-      en: 'Find Us in Bandhkarwadi, Sindhudurg',
-      mr: 'बांधकरवाडी, कणकवली येथे भेट द्या',
-    },
-    openMaps: { en: 'Open in Google Maps', mr: 'गुगल मॅप्सवर पहा' },
-    travelGuideCta: {
-      en: 'Full Directions & FAQs',
-      mr: 'संपूर्ण मार्ग व प्रश्नोत्तरे',
-    },
-    lineageEyebrow: { en: 'Founder-Acharya', mr: 'संस्थापकाचार्य' },
-    ourStoryBtn: { en: 'Our Story & Lineage', mr: 'आमचा इतिहास व परंपरा' },
-    closingQuote: {
-      en: '“May your visit bring stillness to the mind and warmth to the heart.”',
-      mr: '“तुमची मंदिर भेट मनाला शांती आणि हृदयाला आनंद देवो.”',
     },
   },
 };
@@ -570,16 +478,16 @@ export const PHILOSOPHY_TOPICS: PhilosophyTopic[] = [
       mr: 'जीवन हा केवळ योगायोग नाही; तुम्ही प्रामाणिक अंतःकरणाने भगवंतांकडे वळल्यास ते सदैव तुमची काळजी घेतात आणि मार्गदर्शन करतात.',
     },
     nextTopicId: 'what-is-soul',
-    image: '/assets/aistudio/image_210a6446.webp',
-    imageWidth: 343,
-    imageHeight: 583,
+    image: '/assets/aistudio/image_48a0de0f.webp',
+    imageWidth: 736,
+    imageHeight: 920,
     imageAlt: {
-      en: 'Devotional artwork of young Sri Krishna with peacock feather and tilak',
-      mr: 'मोरपंख आणि वैष्णव तिलक धारण केलेल्या बाल श्रीकृष्णाचे भक्तिमय चित्र',
+      en: 'Devotional painting of Lord Sri Krishna revealing His Vishvarupa Universal Form to Arjuna at Kurukshetra',
+      mr: 'कुरुक्षेत्रावर अर्जुनाला दिव्य विश्वरूप दर्शन घडवणारे भगवान श्रीकृष्ण व अर्जुनाचे भक्तिमय चित्र',
     },
     imageCaption: {
-      en: 'Sri Krishna — The All-Attractive Supreme Personality of Godhead',
-      mr: 'श्रीकृष्ण — सर्वाकर्षक पूर्ण पुरुषोत्तम परमेश्वर',
+      en: 'Lord Sri Krishna revealing His Universal Form to Arjuna',
+      mr: 'अर्जुनाला दिव्य विश्वरूप दर्शन घडवणारे भगवान श्रीकृष्ण',
     },
   },
   {
@@ -982,19 +890,19 @@ export const MEDIA_ITEMS: MediaCollectionItem[] = [
     categoryLabel: { en: 'Devotional Art', mr: 'भक्ती कला' },
     format: 'artwork',
     title: {
-      en: 'Sri Krishna — The All-Attractive Supreme Lord',
-      mr: 'श्रीकृष्ण — सर्वाकर्षक पूर्ण परमेश्वर',
+      en: 'Sri Krishna & Arjuna — Vishvarupa Darshan',
+      mr: 'श्रीकृष्ण व अर्जुन — विश्वरूप दर्शन',
     },
     caption: {
-      en: 'Serene devotional artwork of young Sri Krishna wearing a peacock feather crown and Vaishnava tilak.',
-      mr: 'मोरपंख आणि वैष्णव तिलक धारण केलेल्या बाल श्रीकृष्णाचे शांत भक्तिमय चित्र.',
+      en: 'Devotional artwork of Lord Sri Krishna revealing His radiant Universal Form to Arjuna on the chariot at Kurukshetra.',
+      mr: 'कुरुक्षेत्रावर अर्जुनाला दिव्य विश्वरूप दर्शन घडवणारे भगवान श्रीकृष्णांचे भक्तिमय चित्र.',
     },
-    image: '/assets/aistudio/image_210a6446.webp',
-    width: 343,
-    height: 583,
+    image: '/assets/aistudio/image_48a0de0f.webp',
+    width: 736,
+    height: 920,
     imageAlt: {
-      en: 'Devotional artwork of young Sri Krishna with peacock feather and tilak',
-      mr: 'मोरपंख आणि तिलकासह बाल श्रीकृष्णाचे भक्तिमय चित्र',
+      en: 'Devotional painting of Lord Sri Krishna revealing His Vishvarupa Universal Form to Arjuna',
+      mr: 'अर्जुनाला दिव्य विश्वरूप दर्शन घडवणारे भगवान श्रीकृष्ण व अर्जुनाचे भक्तिमय चित्र',
     },
     note: {
       en: 'Devotional illustration featured in our Spiritual Knowledge Centre.',

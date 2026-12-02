@@ -1,3 +1,4 @@
+import { Instagram, MapPin, Youtube } from 'lucide-react';
 import {
   PAGE_LABELS,
   t,
@@ -33,19 +34,20 @@ export function ContactFooter({
   )}`;
 
   return (
-    <footer className="relative overflow-hidden bg-[#080F1D] text-[#FAF7F0] border-t border-[#D4AF37]/25 mt-16 pb-24 md:pb-12">
+    <footer className="relative overflow-hidden bg-[#080F1D] text-[#FAF7F0] border-t border-[#D4AF37]/25 mt-12 sm:mt-16 pb-24 md:pb-12">
       {/* Subtle Panoramic Sanctuary Backdrop */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
         <img
           src={TEMPLE_INFO.images.footerPanorama}
           alt=""
           loading="lazy"
+          decoding="async"
           className="w-full h-full object-cover object-bottom opacity-65"
         />
         <div className="absolute inset-0 bg-gradient-to-b from-[#080F1D] via-[#080F1D]/84 via-[60%] to-[#080F1D]/45" />
       </div>
 
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 sm:pt-14 space-y-10">
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 sm:pt-14 space-y-8 sm:space-y-10">
         {/* Clean 3-Column Minimal Layout */}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-12">
           {/* Brand Column */}
@@ -75,6 +77,36 @@ export function ContactFooter({
                 ? 'दर्शन, कीर्तन, भगवद्गीता अभ्यास आणि शुद्ध शाकाहारी पाहुणचाराचे शांत केंद्र.'
                 : 'A welcoming sanctuary for darshan, kirtan, Bhagavad Gita study, and pure vegetarian hospitality.'}
             </p>
+
+            <div className="flex flex-wrap items-center gap-2 pt-1">
+              <a
+                href={TEMPLE_INFO.youtubeUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 rounded-lg border border-white/15 bg-white/5 hover:bg-white/10 hover:border-[#F5C56B]/60 text-xs font-medium text-[#FAF7F0] transition-colors"
+              >
+                <Youtube className="w-3.5 h-3.5 text-[#FF6B6B]" aria-hidden="true" />
+                <span>YouTube</span>
+              </a>
+              <a
+                href={TEMPLE_INFO.instagramUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 rounded-lg border border-white/15 bg-white/5 hover:bg-white/10 hover:border-[#F5C56B]/60 text-xs font-medium text-[#FAF7F0] transition-colors"
+              >
+                <Instagram className="w-3.5 h-3.5 text-[#F472B6]" aria-hidden="true" />
+                <span>Instagram</span>
+              </a>
+              <a
+                href={TEMPLE_INFO.justdialUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 rounded-lg border border-white/15 bg-white/5 hover:bg-white/10 hover:border-[#F5C56B]/60 text-xs font-medium text-[#FAF7F0] transition-colors"
+              >
+                <MapPin className="w-3.5 h-3.5 text-[#F5C56B]" aria-hidden="true" />
+                <span>Justdial</span>
+              </a>
+            </div>
           </div>
 
           {/* Visit & Contact Column */}
@@ -95,7 +127,7 @@ export function ContactFooter({
             <div className="flex flex-wrap items-center gap-x-5 gap-y-1 pt-1">
               <a
                 href={TEMPLE_INFO.phoneHref}
-                className="min-h-[40px] inline-flex items-center font-medium text-[#FAF7F0] hover:text-[#F5C56B] transition-colors tabular-nums"
+                className="min-h-[44px] inline-flex items-center font-medium text-[#FAF7F0] hover:text-[#F5C56B] transition-colors tabular-nums"
               >
                 {TEMPLE_INFO.phoneDisplay}
               </a>
@@ -103,7 +135,7 @@ export function ContactFooter({
                 href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="min-h-[40px] inline-flex items-center font-medium text-[#4ADE80] hover:text-[#86EFAC] transition-colors"
+                className="min-h-[44px] inline-flex items-center font-medium text-[#4ADE80] hover:text-[#86EFAC] transition-colors"
               >
                 {lang === 'mr' ? 'व्हॉट्सॲप संदेश' : 'WhatsApp'}
               </a>
@@ -121,7 +153,7 @@ export function ContactFooter({
                   <button
                     type="button"
                     onClick={() => onNavigate(page)}
-                    className="min-h-[40px] inline-flex items-center text-[#E5DFD5] hover:text-[#F5C56B] transition-colors cursor-pointer"
+                    className="min-h-[44px] inline-flex items-center text-[#E5DFD5] hover:text-[#F5C56B] transition-colors cursor-pointer"
                   >
                     {t(PAGE_LABELS[page], lang)}
                   </button>
@@ -131,7 +163,7 @@ export function ContactFooter({
                 <button
                   type="button"
                   onClick={onOpenContactModal}
-                  className="min-h-[40px] inline-flex items-center text-[#E5DFD5] hover:text-[#F5C56B] transition-colors cursor-pointer"
+                  className="min-h-[44px] inline-flex items-center text-[#E5DFD5] hover:text-[#F5C56B] transition-colors cursor-pointer"
                 >
                   {lang === 'mr' ? 'भेट नियोजक' : 'Plan Visit'}
                 </button>

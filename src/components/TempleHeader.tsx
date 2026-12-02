@@ -50,6 +50,15 @@ export function TempleHeader({
   const [searchQuery, setSearchQuery] = useState('');
 
   useEffect(() => {
+    if (!mobileOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [mobileOpen]);
+
+  useEffect(() => {
     if (!searchOpen && !mobileOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -188,24 +197,26 @@ export function TempleHeader({
   };
 
   return (
-    <header className="sticky top-0 z-40 h-[72px] bg-[var(--bg-canvas)]/95 backdrop-blur-md border-b border-[var(--border-subtle)]">
+    <header className="sticky top-0 z-40 h-[60px] md:h-[72px] bg-[var(--bg-canvas)]/95 backdrop-blur-md border-b border-[var(--border-subtle)]">
       <div className="max-w-7xl mx-auto h-full px-3 sm:px-6 lg:px-8 flex items-center justify-between gap-2 sm:gap-4">
         {/* Left: Official ISKCON Kankavli Logo + Editorial Serif Title */}
         <button
           type="button"
           onClick={() => handleSelectPage('home')}
-          className="min-h-[44px] flex items-center gap-2.5 sm:gap-3 whitespace-nowrap shrink-0 cursor-pointer rounded-md pr-1"
+          className="min-h-[44px] min-w-0 flex items-center gap-2 sm:gap-3 whitespace-nowrap cursor-pointer rounded-md pr-1"
         >
-          <span className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-[#FFFDF9] p-1 border border-[var(--accent-gold)]/55 dark:border-[#D4AF37]/70 shadow-xs dark:shadow-[0_0_16px_-4px_rgba(212,175,55,0.28)] overflow-hidden shrink-0 flex items-center justify-center">
+          <span className="w-9 h-9 md:w-12 md:h-12 rounded-xl bg-[#FFFDF9] p-1 border border-[var(--accent-gold)]/55 dark:border-[#D4AF37]/70 shadow-xs dark:shadow-[0_0_16px_-4px_rgba(212,175,55,0.28)] overflow-hidden shrink-0 flex items-center justify-center">
             <img
               src={TEMPLE_INFO.logoImage}
               alt={t(TEMPLE_INFO.name, lang)}
               width={TEMPLE_INFO.logoWidth}
               height={TEMPLE_INFO.logoHeight}
+              decoding="sync"
+              fetchPriority="high"
               className="w-full h-full object-contain"
             />
           </span>
-          <span className="font-serif text-lg sm:text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
+          <span className="font-serif text-[18px] sm:text-2xl font-semibold tracking-tight text-[var(--text-primary)] truncate">
             {t(TEMPLE_INFO.name, lang)}
           </span>
         </button>
@@ -213,7 +224,7 @@ export function TempleHeader({
         {/* Center: Editorial Navigation Links */}
         <nav
           aria-label={t(UI_COPY.navAriaLabel, lang)}
-          className="hidden xl:flex items-center gap-5"
+          className="hidden lg:flex items-center gap-3.5 xl:gap-5"
         >
           {NAV_PAGES.map((page) => {
             const isActive = activePage === page;
@@ -249,7 +260,7 @@ export function TempleHeader({
             aria-label={
               lang === 'en' ? 'Switch language to Marathi' : 'भाषा इंग्रजीमध्ये बदला'
             }
-            className="min-w-[44px] min-h-[44px] px-2.5 sm:px-3 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/80 hover:border-[var(--accent-gold)] text-xs font-semibold text-[var(--text-primary)] transition-colors cursor-pointer shrink-0 inline-flex items-center justify-center"
+            className="min-w-[44px] min-h-[44px] px-2.5 sm:px-3 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/80 hover:border-[var(--accent-gold)] text-xs font-semibold text-[var(--text-primary)] transition-colors cursor-pointer shrink-0 inline-flex items-center justify-center whitespace-nowrap"
           >
             {lang === 'en' ? 'मराठी' : 'EN'}
           </button>
@@ -259,7 +270,7 @@ export function TempleHeader({
             onClick={() => setSearchOpen((prev) => !prev)}
             aria-label={lang === 'mr' ? 'वेबसाइटवर शोधा' : 'Search website'}
             aria-expanded={searchOpen}
-            className="hidden sm:inline-flex w-11 h-11 items-center justify-center rounded-full bg-[var(--bg-elevated)]/80 hover:bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--border-subtle)] transition-colors cursor-pointer"
+            className="hidden sm:inline-flex w-11 h-11 items-center justify-center rounded-full bg-[var(--bg-elevated)]/80 hover:bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--border-subtle)] transition-colors cursor-pointer shrink-0"
           >
             <Search className="w-4 h-4" aria-hidden="true" />
           </button>
@@ -278,7 +289,7 @@ export function TempleHeader({
                 ? 'गडद मोड सुरू करा'
                 : 'Switch to Dark mode'
             }
-            className="min-w-[44px] min-h-[44px] px-2 md:px-2.5 inline-flex items-center justify-center gap-1.5 rounded-full bg-[var(--bg-elevated)] border border-[var(--border-subtle)] hover:border-[var(--accent-gold)] transition-colors cursor-pointer shrink-0"
+            className="min-w-[44px] min-h-[44px] px-2 md:px-2.5 inline-flex items-center justify-center gap-1.5 rounded-full bg-[var(--bg-elevated)] border border-[var(--border-subtle)] hover:border-[var(--accent-gold)] transition-colors cursor-pointer shrink-0 whitespace-nowrap"
           >
             {isDark ? (
               <Moon
@@ -291,7 +302,7 @@ export function TempleHeader({
                 aria-hidden="true"
               />
             )}
-            <span className="hidden md:inline text-xs font-semibold text-[var(--text-primary)]">
+            <span className="hidden xl:inline text-xs font-semibold text-[var(--text-primary)]">
               {isDark
                 ? lang === 'mr'
                   ? 'गडद'
@@ -323,7 +334,7 @@ export function TempleHeader({
                 ? 'मेनू उघडा'
                 : 'Open navigation menu'
             }
-            className="xl:hidden inline-flex items-center justify-center w-11 h-11 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] cursor-pointer"
+            className="lg:hidden inline-flex items-center justify-center w-11 h-11 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] cursor-pointer shrink-0 active:scale-95 transition-transform"
           >
             {mobileOpen ? (
               <X className="w-5 h-5" aria-hidden="true" />
@@ -398,87 +409,118 @@ export function TempleHeader({
         </div>
       )}
 
-      {/* Mobile Navigation Drawer */}
+      {/* Mobile Navigation Drawer with Dimmed Backdrop */}
       {mobileOpen && (
-        <div className="xl:hidden border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-4 py-4 space-y-2 shadow-md max-h-[calc(100vh-72px)] overflow-y-auto">
-          <div className="relative sm:hidden pb-2">
-            <Search
-              className="w-4 h-4 text-[var(--text-secondary)] absolute left-3.5 top-3.5"
-              aria-hidden="true"
-            />
-            <input
-              type="search"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              aria-label={lang === 'mr' ? 'विषय शोधा' : 'Search temple topics'}
-              placeholder={
-                lang === 'mr' ? 'माहिती शोधा...' : 'Search darshan, Gita, events...'
-              }
-              className="w-full min-h-[44px] pl-10 pr-4 text-sm bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-full text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]"
-            />
-            {searchQuery.trim().length > 0 && (
-              <div className="mt-2 bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-xl overflow-hidden divide-y divide-[var(--border-subtle)]">
-                {searchResults.length === 0 ? (
-                  <p className="p-3 text-sm text-[var(--text-secondary)]">
-                    {lang === 'mr'
-                      ? 'जुळणारे विषय आढळले नाहीत.'
-                      : 'No matching topics found.'}
-                  </p>
-                ) : (
-                  searchResults.map((hit) => (
-                    <button
-                      key={hit.id}
-                      type="button"
-                      onClick={() => handleSelectPage(hit.page, hit.options)}
-                      className="w-full min-h-[44px] text-left px-4 py-2.5 flex items-center justify-between gap-3 cursor-pointer"
-                    >
-                      <span className="text-sm font-medium text-[var(--text-primary)]">
-                        {hit.title}
-                      </span>
-                      <span className="text-xs font-semibold text-[var(--accent-saffron-text)] shrink-0">
-                        {hit.meta}
-                      </span>
-                    </button>
-                  ))
-                )}
-              </div>
-            )}
-          </div>
+        <>
+          <div
+            aria-hidden="true"
+            onClick={() => setMobileOpen(false)}
+            className="lg:hidden fixed inset-x-0 top-[60px] md:top-[72px] bottom-0 z-30 bg-black/45 backdrop-blur-xs"
+          />
 
-          {NAV_PAGES.map((page) => {
-            const isActive = activePage === page;
-            return (
+          <nav
+            aria-label={t(UI_COPY.navAriaLabel, lang)}
+            className="lg:hidden fixed inset-x-0 top-[60px] md:top-[72px] z-40 border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-4 pt-3.5 pb-24 md:pb-6 space-y-2 shadow-2xl max-h-[calc(100dvh-60px)] md:max-h-[calc(100dvh-72px)] overflow-y-auto overscroll-contain rounded-b-2xl"
+          >
+            <div className="relative sm:hidden pb-2">
+              <Search
+                className="w-4 h-4 text-[var(--text-secondary)] absolute left-3.5 top-3.5"
+                aria-hidden="true"
+              />
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                aria-label={lang === 'mr' ? 'विषय शोधा' : 'Search temple topics'}
+                placeholder={
+                  lang === 'mr'
+                    ? 'दर्शन, गीता, कार्यक्रम शोधा...'
+                    : 'Search darshan, Gita, events...'
+                }
+                className="w-full min-h-[44px] pl-10 pr-4 text-sm bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-xl text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]"
+              />
+              {searchQuery.trim().length > 0 && (
+                <div className="mt-2 bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-xl overflow-hidden divide-y divide-[var(--border-subtle)]">
+                  {searchResults.length === 0 ? (
+                    <p className="p-3 text-sm text-[var(--text-secondary)]">
+                      {lang === 'mr'
+                        ? 'जुळणारे विषय आढळले नाहीत.'
+                        : 'No matching topics found.'}
+                    </p>
+                  ) : (
+                    searchResults.map((hit) => (
+                      <button
+                        key={hit.id}
+                        type="button"
+                        onClick={() => handleSelectPage(hit.page, hit.options)}
+                        className="w-full min-h-[44px] text-left px-4 py-2.5 flex items-center justify-between gap-3 cursor-pointer"
+                      >
+                        <span className="text-sm font-medium text-[var(--text-primary)]">
+                          {hit.title}
+                        </span>
+                        <span className="text-xs font-semibold text-[var(--accent-saffron-text)] shrink-0">
+                          {hit.meta}
+                        </span>
+                      </button>
+                    ))
+                  )}
+                </div>
+              )}
+            </div>
+
+            <div className="space-y-1">
+              {NAV_PAGES.map((page, index) => {
+                const isActive = activePage === page;
+                return (
+                  <button
+                    key={page}
+                    type="button"
+                    onClick={() => handleSelectPage(page)}
+                    aria-current={isActive ? 'page' : undefined}
+                    className={`w-full min-h-[48px] text-left px-4 py-2.5 rounded-xl text-base font-medium transition-colors flex items-center justify-between gap-3 cursor-pointer active:scale-[0.99] ${
+                      isActive
+                        ? 'bg-[var(--bg-elevated)] border border-[var(--accent-saffron)]/40 text-[var(--accent-saffron-text)] font-semibold'
+                        : 'text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]/60 border border-transparent'
+                    }`}
+                  >
+                    <span className="flex items-center gap-3">
+                      <span className="tabular-nums text-xs font-semibold text-[var(--accent-gold-text)] w-5">
+                        0{index + 1}
+                      </span>
+                      <span>{t(PAGE_LABELS[page], lang)}</span>
+                    </span>
+                    {isActive && (
+                      <span
+                        aria-hidden="true"
+                        className="w-2 h-2 rounded-full bg-[var(--accent-saffron-text)] shrink-0"
+                      />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="pt-3 border-t border-[var(--border-subtle)] space-y-2.5 md:hidden">
               <button
-                key={page}
                 type="button"
-                onClick={() => handleSelectPage(page)}
-                aria-current={isActive ? 'page' : undefined}
-                className={`w-full min-h-[44px] text-left px-4 py-2.5 rounded-xl text-base font-medium transition-colors cursor-pointer ${
-                  isActive
-                    ? 'bg-[var(--bg-elevated)] text-[var(--accent-saffron-text)] font-semibold'
-                    : 'text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]/60'
-                }`}
+                onClick={() => {
+                  setMobileOpen(false);
+                  onOpenContactModal();
+                }}
+                className="w-full min-h-[48px] rounded-xl bg-[var(--accent-saffron-btn)] hover:bg-[var(--accent-saffron-btn-hover)] text-white text-sm font-semibold cursor-pointer active:scale-[0.99] transition-transform"
               >
-                {t(PAGE_LABELS[page], lang)}
+                {lang === 'mr'
+                  ? 'संपर्क आणि भेट नियोजक'
+                  : 'Contact & Visit Planner'}
               </button>
-            );
-          })}
-
-          <div className="pt-2 md:hidden">
-            <button
-              type="button"
-              onClick={() => {
-                setMobileOpen(false);
-                onOpenContactModal();
-              }}
-              className="w-full min-h-[44px] rounded-full bg-[var(--accent-saffron-btn)] hover:bg-[var(--accent-saffron-btn-hover)] text-white text-sm font-semibold cursor-pointer"
-            >
-              {lang === 'mr'
-                ? 'संपर्क आणि भेट नियोजक'
-                : 'Contact & Visit Planner'}
-            </button>
-          </div>
-        </div>
+              <p className="text-center text-[11px] text-[var(--text-secondary)]">
+                {lang === 'mr'
+                  ? `सकाळ ${TEMPLE_INFO.morningHours.mr} · सायंकाळ ${TEMPLE_INFO.eveningHours.mr}`
+                  : `Morning ${TEMPLE_INFO.morningHours.en} · Evening ${TEMPLE_INFO.eveningHours.en}`}
+              </p>
+            </div>
+          </nav>
+        </>
       )}
     </header>
   );

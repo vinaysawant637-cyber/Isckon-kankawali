@@ -1,15 +1,19 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  ArrowUpRight,
   Camera,
   Expand,
   Film,
   Image as ImageIcon,
   Info,
+  Instagram,
   X,
+  Youtube,
 } from 'lucide-react';
 import {
   MEDIA_ITEMS,
   t,
+  TEMPLE_INFO,
   type Language,
   type LocalizedText,
   type MediaCollectionItem,
@@ -93,13 +97,13 @@ export function MediaView({
   }, [categoryFilter, formatFilter]);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-12">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-16 space-y-10 sm:space-y-14">
       {/* Header */}
-      <header className="max-w-3xl space-y-4">
+      <header className="max-w-3xl space-y-3 sm:space-y-4">
         <p className="text-xs uppercase tracking-[0.2em] font-semibold text-[var(--accent-saffron-text)]">
           {lang === 'mr' ? 'गॅलरी व भक्तिमय संग्रह' : 'Media & Devotional Gallery'}
         </p>
-        <h1 className="font-serif text-4xl sm:text-5xl font-semibold text-[var(--text-primary)] leading-tight">
+        <h1 className="font-serif text-3xl sm:text-5xl font-semibold text-[var(--text-primary)] leading-tight">
           {lang === 'mr'
             ? 'दर्शन, परंपरा, कीर्तन आणि मंदिर जीवन'
             : 'Atmosphere, Heritage, Kirtan & Sacred Hospitality'}
@@ -109,6 +113,34 @@ export function MediaView({
             ? 'इस्कॉन कणकवलीचा गाभारा, श्रील प्रभुपादांचे ऐतिहासिक छायाचित्र, श्रीमद्भगवद्गीता, कीर्तन आणि सात्त्विक प्रसादाचे दर्शन घ्या.'
             : 'Explore curated devotional visuals introducing ISKCON’s Founder-Acharya, morning sanctuary stillness, Hare Krishna kirtan, Bhagavad Gita study, festivals, and vegetarian prasadam.'}
         </p>
+
+        <div className="flex flex-wrap items-center gap-3 pt-1">
+          <a
+            href={TEMPLE_INFO.youtubeUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 min-h-[44px] px-4 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--accent-saffron)] text-sm font-medium text-[var(--text-primary)] transition-colors"
+          >
+            <Youtube className="w-4 h-4 text-[#C4302B]" aria-hidden="true" />
+            <span>
+              {lang === 'mr' ? 'यूट्यूब चॅनल' : 'Watch on YouTube'}
+            </span>
+            <ArrowUpRight className="w-3.5 h-3.5 text-[var(--text-secondary)]" aria-hidden="true" />
+          </a>
+
+          <a
+            href={TEMPLE_INFO.instagramUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 min-h-[44px] px-4 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--accent-saffron)] text-sm font-medium text-[var(--text-primary)] transition-colors"
+          >
+            <Instagram className="w-4 h-4 text-[#C13584]" aria-hidden="true" />
+            <span>
+              {lang === 'mr' ? 'इन्स्टाग्राम' : 'Follow on Instagram'}
+            </span>
+            <ArrowUpRight className="w-3.5 h-3.5 text-[var(--text-secondary)]" aria-hidden="true" />
+          </a>
+        </div>
       </header>
 
       {/* Truthful Visual Disclosure Banner */}
@@ -126,10 +158,10 @@ export function MediaView({
 
       <SacredOrnament />
 
-      {/* Filters (both wrap cleanly on 360px!) */}
-      <div className="flex flex-col gap-4">
+      {/* Filters — Single-line horizontal snap rails on mobile, wrapping grid on sm+ */}
+      <div className="flex flex-col gap-3 sm:gap-4">
         <div
-          className="flex flex-wrap gap-2"
+          className="no-scrollbar flex sm:flex-wrap items-center gap-2 overflow-x-auto sm:overflow-visible snap-x snap-mandatory -mx-4 px-4 sm:mx-0 sm:px-0 pb-1"
           role="group"
           aria-label={lang === 'mr' ? 'विभाग निवडा' : 'Category filter'}
         >
@@ -141,7 +173,7 @@ export function MediaView({
                 type="button"
                 aria-pressed={active}
                 onClick={() => setCategoryFilter(tab.id)}
-                className={`min-h-[44px] px-4 py-2 rounded-full text-xs sm:text-sm font-semibold border transition-colors cursor-pointer ${
+                className={`snap-start min-h-[44px] px-4 py-2 rounded-full text-xs sm:text-sm font-semibold border whitespace-nowrap shrink-0 transition-colors active:scale-[0.98] cursor-pointer ${
                   active
                     ? 'bg-[var(--accent-saffron-btn)] text-white border-[var(--accent-saffron-btn)]'
                     : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:text-[var(--text-primary)]'
@@ -154,7 +186,7 @@ export function MediaView({
         </div>
 
         <div
-          className="flex flex-wrap items-center gap-2"
+          className="no-scrollbar flex sm:flex-wrap items-center gap-2 overflow-x-auto sm:overflow-visible snap-x snap-mandatory -mx-4 px-4 sm:mx-0 sm:px-0 pb-1"
           role="group"
           aria-label={lang === 'mr' ? 'प्रकार निवडा' : 'Format filter'}
         >
@@ -166,7 +198,7 @@ export function MediaView({
                 type="button"
                 aria-pressed={active}
                 onClick={() => setFormatFilter(fmt.id)}
-                className={`min-h-[44px] px-4 py-2 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
+                className={`snap-start min-h-[44px] px-4 py-2 rounded-full text-xs font-semibold border whitespace-nowrap shrink-0 transition-colors active:scale-[0.98] cursor-pointer ${
                   active
                     ? 'bg-[var(--accent-blue)] text-white border-[var(--accent-blue)]'
                     : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:text-[var(--text-primary)]'
@@ -203,7 +235,7 @@ export function MediaView({
           {filteredItems.map((item) => (
             <article
               key={item.id}
-              className="group rounded-2xl overflow-hidden border border-[var(--border-subtle)] bg-[var(--bg-surface)] flex flex-col justify-between"
+              className="group rounded-2xl overflow-hidden border border-[var(--border-subtle)] hover:border-[var(--accent-gold)]/65 hover:shadow-md transition-all bg-[var(--bg-surface)] flex flex-col justify-between"
             >
               <div>
                 <button
@@ -221,7 +253,11 @@ export function MediaView({
                     height={item.height}
                     alt={t(item.imageAlt, lang)}
                     className={`w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03] ${
-                      item.isAuthenticPhoto ? 'object-top' : 'object-center'
+                      item.isAuthenticPhoto
+                        ? 'object-top'
+                        : item.id === 'media-krishna-art'
+                        ? 'object-[50%_22%]'
+                        : 'object-center'
                     }`}
                   />
                   <span
@@ -280,10 +316,10 @@ export function MediaView({
         </div>
       )}
 
-      {/* Accessible Lightbox Modal */}
+      {/* Accessible Lightbox Modal (Mobile Bottom Sheet -> Desktop Dialog) */}
       {lightboxItem && (
         <div
-          className="fixed inset-0 z-50 bg-[#0D121B]/85 backdrop-blur-sm p-3 sm:p-8 flex items-center justify-center overflow-y-auto"
+          className="fixed inset-0 z-50 bg-[#0D121B]/85 backdrop-blur-sm p-0 sm:p-8 flex items-end sm:items-center justify-center"
           onClick={closeLightbox}
         >
           <div
@@ -292,16 +328,24 @@ export function MediaView({
             aria-modal="true"
             aria-labelledby="lightbox-title"
             tabIndex={-1}
-            className="max-w-3xl w-full rounded-2xl overflow-hidden border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-xl outline-none my-4"
+            className="max-w-3xl w-full max-h-[92dvh] rounded-t-3xl sm:rounded-2xl overflow-y-auto overscroll-contain border-t sm:border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-2xl outline-none pb-[max(1rem,env(safe-area-inset-bottom))] sm:pb-0"
             onClick={(e) => e.stopPropagation()}
           >
+            {/* Mobile Drag Handle */}
+            <div className="sm:hidden pt-3 pb-1.5 flex justify-center bg-[var(--bg-elevated)]">
+              <span
+                aria-hidden="true"
+                className="w-10 h-1.5 rounded-full bg-[var(--border-subtle)]"
+              />
+            </div>
+
             <div className="relative bg-[var(--bg-elevated)]">
               <ResilientImage
                 src={lightboxItem.image}
                 width={lightboxItem.width}
                 height={lightboxItem.height}
                 alt={t(lightboxItem.imageAlt, lang)}
-                className={`w-full max-h-[62vh] object-contain ${
+                className={`w-full max-h-[54dvh] sm:max-h-[62vh] object-contain ${
                   lightboxItem.isAuthenticPhoto ? 'object-top' : 'object-center'
                 }`}
               />
@@ -314,7 +358,7 @@ export function MediaView({
                 <X className="w-5 h-5" aria-hidden="true" />
               </button>
             </div>
-            <div className="p-6 space-y-2">
+            <div className="p-5 sm:p-6 space-y-2">
               <p className="text-xs uppercase tracking-wider font-semibold text-[var(--accent-gold-text)]">
                 {t(lightboxItem.categoryLabel, lang)}
               </p>
